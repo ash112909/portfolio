@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raya Iyer | Products built from insight to launch</title>
+<meta name="description" content="Tempo, a startup Raya Iyer co-founded and leads product for, plus three concepts she designed and built on her own. Every one is live to try.">
+<meta property="og:title" content="Raya Iyer | Products built from insight to launch">
+<meta property="og:description" content="A startup I co-founded and three concepts I built on my own, each with the positioning and a working version you can try.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231A1D23'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='36' fill='white' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --white:#FFFFFF; --ink:#1A1D23; --slate:#5F6672; --soft:#8A909B; --rule:#E3E5E9;
+  --panel:#F5F6F8; --navy:#1F3A5F; --green:#2F6B4F; --green-tint:#E6F0EA;
+  --serif:"Newsreader", Georgia, "Times New Roman", serif;
+  --sans:"Geist", "Helvetica Neue", Arial, sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--white);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--navy);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--navy);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 40px}
+
+/* header + tabs */
+.top{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+.top .row{display:flex;justify-content:space-between;align-items:center;height:62px}
+.mark{font-family:var(--serif);font-size:21px;font-weight:500;letter-spacing:-.01em;color:var(--ink);text-decoration:none;background:none;border:0;padding:0;cursor:pointer}
+.contact-link{font-size:14.5px;color:var(--slate);text-decoration:none}
+.contact-link:hover{color:var(--ink)}
+.tabbar{display:flex;align-items:flex-end;gap:34px;overflow-x:auto;scrollbar-width:none}
+.tabbar::-webkit-scrollbar{display:none}
+.tgroup{display:flex;flex-direction:column;gap:2px}
+.tgroup small{font-size:11.5px;color:var(--soft);padding-left:2px;white-space:nowrap}
+.tgroup .tabs{display:flex;gap:22px}
+.tab{background:none;border:0;padding:6px 0 12px;font:500 14.5px var(--sans);color:var(--slate);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+
+.view[hidden]{display:none}
+.view{animation:fade .2s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* tab groups */
+.tgroup.gtm small,.tgroup.con small{display:flex;align-items:center;gap:6px;font-weight:500}
+.tgroup.gtm small::before,.tgroup.con small::before{content:"";width:7px;height:7px;border-radius:50%}
+.tgroup.gtm small{color:var(--green)}.tgroup.gtm small::before{background:var(--green)}
+.tgroup.con small::before{background:var(--soft)}
+.tsep{width:1px;align-self:stretch;margin:14px 0 10px;background:var(--rule)}
+
+/* case banner */
+.kind{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;margin:36px 0 0;padding:14px 18px;border-radius:6px;font-size:14.5px}
+.kind b{font-weight:600}
+.kind.gtm{background:var(--green-tint);color:#24543D}
+.kind.con{background:var(--panel);color:var(--slate)}
+.kind.con b{color:var(--ink)}
+.case-head{margin-top:40px}
+
+/* overview v3 */
+.lead{padding:88px 0 64px;display:grid;grid-template-columns:7fr 5fr;gap:72px;align-items:end}
+.lead .who{font-size:15px;color:var(--slate);margin:0 0 20px}
+.lead h1{font-family:var(--serif);font-weight:350;font-size:clamp(44px,5.6vw,76px);line-height:1.04;letter-spacing:-.025em;margin:0}
+.lead p.sub{font-size:17.5px;margin:0 0 22px}
+.why{display:grid;grid-template-columns:4fr 8fr;gap:72px;padding:64px 0;border-top:1px solid var(--ink)}
+.why h2,.hats h2,.bring h2{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.1;letter-spacing:-.015em;margin:0}
+.why .copy p{font-size:17px;margin:0 0 16px;max-width:62ch}
+.why .copy p:first-child{font-family:var(--serif);font-size:24px;line-height:1.35;font-weight:350}
+.hats{padding:64px 0;border-top:1px solid var(--rule);display:grid;grid-template-columns:4fr 8fr;gap:72px}
+.hats .note{color:var(--slate);font-size:15px;margin:12px 0 0}
+.grid{width:100%;border-collapse:collapse;font-size:14.5px}
+.grid th{font-weight:500;color:var(--soft);text-align:center;padding:0 6px 12px;font-size:13px}
+.grid th:first-child{text-align:left}
+.grid td{border-top:1px solid var(--rule);padding:14px 6px;text-align:center}
+.grid td:first-child{text-align:left;padding-left:0}
+.grid td:first-child button{background:none;border:0;padding:0;font-family:var(--serif);font-size:20px;color:var(--ink);cursor:pointer}
+.grid td:first-child button:hover{color:var(--navy);text-decoration:underline;text-underline-offset:4px}
+.grid td small{display:block;font-size:12px;color:var(--soft);margin-top:1px}
+.on{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--ink)}
+.on.g{background:var(--green)}
+.team{font-size:12px;font-weight:500;color:var(--green);background:var(--green-tint);border-radius:4px;padding:2px 7px}
+.teamstrip{display:grid;grid-template-columns:4fr 7fr;gap:72px;align-items:center;margin:-8px 0 48px;padding:26px 28px;background:var(--ink);color:#fff;border-radius:10px}
+.ts-lead{display:flex;align-items:center;gap:18px}
+.ts-lead b{display:block;font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.15}
+.ts-lead span{font-size:14px;color:#B8BDC6}
+.ts-dots{display:grid;grid-template-columns:repeat(2,16px);gap:6px;flex:none}
+.ts-dots i{width:16px;height:16px;border-radius:50%;border:1.5px solid #7D8490}
+.ts-dots i.me{background:#7FC4A0;border-color:#7FC4A0}
+.ts-items{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.ts-items b{display:block;font-weight:500;font-size:15px;margin-bottom:2px}
+.ts-items span{font-size:14px;color:#B8BDC6;line-height:1.5}
+.off{display:inline-block;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--soft)}
+.bring{padding:64px 0;border-top:1px solid var(--rule);display:grid;grid-template-columns:4fr 8fr;gap:72px}
+.bring ol{margin:0;padding:0;list-style:none;counter-reset:b;display:grid;grid-template-columns:1fr 1fr;gap:28px 40px}
+.bring li{counter-increment:b}
+.bring li::before{content:counter(b);display:block;font-family:var(--serif);font-size:22px;color:var(--soft);margin-bottom:4px}
+.bring li b{display:block;font-family:var(--serif);font-weight:500;font-size:20px;margin-bottom:4px}
+.bring li span{color:var(--slate);font-size:15.5px}
+.workwrap{padding:64px 0;border-top:1px solid var(--rule);display:grid;grid-template-columns:4fr 8fr;gap:72px}
+.workwrap h2{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.1;margin:0}
+.closing{margin:72px 0 96px;padding:40px;background:var(--ink);color:#fff;border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:28px;flex-wrap:wrap}
+.closing h2{font-family:var(--serif);font-weight:350;font-size:34px;line-height:1.15;margin:0;max-width:24ch}
+.closing a{color:var(--ink);background:#fff;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:500;white-space:nowrap}
+
+/* overview */
+.hello{padding:84px 0 56px;display:grid;grid-template-columns:7fr 5fr;gap:72px;align-items:start}
+.hello h1{font-family:var(--serif);font-weight:350;font-size:clamp(52px,6.4vw,84px);line-height:1;letter-spacing:-.025em;margin:0 0 18px}
+.hello .what{font-family:var(--serif);font-size:25px;font-weight:350;line-height:1.35;margin:0;max-width:30ch}
+.bio p{margin:0 0 14px;font-size:16.5px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.btn{font:500 15px var(--sans);padding:11px 18px;border-radius:6px;cursor:pointer;text-decoration:none;border:1px solid var(--ink)}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.light{background:#fff;color:var(--ink)}
+.glance{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ink);border-bottom:1px solid var(--rule)}
+.glance div{padding:22px 22px 22px 0;font-size:14.5px;color:var(--slate)}
+.glance div+div{padding-left:22px;border-left:1px solid var(--rule)}
+.glance b{display:block;font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.1;color:var(--ink);margin-bottom:4px}
+.osec{padding:72px 0 0;display:grid;grid-template-columns:4fr 8fr;gap:72px}
+.osec h2{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.1;letter-spacing:-.015em;margin:0}
+.principles{display:grid;grid-template-columns:1fr 1fr;gap:28px 40px}
+.principles div b{display:block;font-family:var(--serif);font-weight:500;font-size:20px;margin-bottom:4px}
+.principles div span{color:var(--slate);font-size:15.5px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.lane{border-radius:10px;padding:24px 24px 10px}
+.lane.gtm{background:var(--green-tint)}
+.lane.con{background:var(--panel)}
+.lane h3{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;margin:0 0 4px}
+.lane.gtm h3{color:#24543D}
+.lane h3::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.lane.con h3{color:var(--slate)}
+.lane>p{font-size:14.5px;color:var(--slate);margin:0 0 14px}
+.lane.gtm>p{color:#3D6652}
+.item{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--rule);border-radius:8px;padding:16px 18px;margin-bottom:14px;cursor:pointer;font:inherit;color:inherit}
+.item:hover{border-color:var(--ink)}
+.item b{display:block;font-family:var(--serif);font-weight:400;font-size:25px;line-height:1.15}
+.item span{display:block;color:var(--slate);font-size:14.5px;margin-top:4px}
+.item em{display:block;font-style:normal;font-size:13.5px;color:var(--navy);margin-top:10px;font-weight:500}
+.seeking{margin:72px 0 96px;padding:32px 36px;border:1px solid var(--ink);border-radius:10px;display:grid;grid-template-columns:4fr 8fr;gap:72px;align-items:center}
+.seeking h2{font-family:var(--serif);font-weight:400;font-size:30px;margin:0;line-height:1.15}
+.seeking p{margin:0;font-size:16.5px}
+
+.intro{padding:88px 0 64px;display:grid;grid-template-columns:7fr 4fr;gap:72px;align-items:end}
+.intro h1{font-family:var(--serif);font-weight:350;font-size:clamp(40px,5vw,64px);line-height:1.08;letter-spacing:-.02em;margin:0}
+.role{font-size:15px;color:var(--slate);margin:0 0 22px}
+.lede{font-size:17px;color:var(--slate);margin:0}
+.creds{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:22px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.creds div{font-size:14.5px;color:var(--slate)}
+.creds b{display:block;font-weight:500;color:var(--ink);font-size:15px}
+.index{padding:64px 0 96px}
+.label{font-size:13.5px;font-weight:500;color:var(--soft);margin:0 0 18px}
+.index table{width:100%;border-collapse:collapse}
+.index td{padding:20px 0;border-top:1px solid var(--rule);vertical-align:baseline}
+.index tr:last-child td{border-bottom:1px solid var(--rule)}
+.index td.n{width:30%}
+.index td.n button{font-family:var(--serif);font-size:26px;font-weight:400;letter-spacing:-.01em;color:var(--ink);background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.index td.n button:hover{color:var(--navy);text-decoration:underline;text-underline-offset:4px}
+.index td.d{color:var(--slate);padding-right:24px}
+.index td.s{text-align:right;white-space:nowrap}
+.status{display:inline-block;font-size:12.5px;font-weight:500;padding:3px 10px;border-radius:4px}
+.status.gtm{background:var(--green-tint);color:var(--green)}
+.status.concept{background:var(--panel);color:var(--slate)}
+
+/* case */
+.case{padding:0 0 96px}
+.case-head{display:grid;grid-template-columns:4fr 7fr;gap:72px;margin-bottom:48px;padding-bottom:40px;border-bottom:1px solid var(--ink)}
+.case-head h2{font-family:var(--serif);font-weight:400;font-size:clamp(40px,4.4vw,58px);line-height:1.02;letter-spacing:-.02em;margin:0}
+.summary{font-family:var(--serif);font-size:24px;font-weight:350;line-height:1.35;margin:12px 0 14px}
+.meta{font-size:14px;color:var(--slate)}
+.case-body{display:grid;grid-template-columns:4fr 7fr;gap:72px;align-items:start}
+.case-body>*{min-width:0}
+.facts{margin:0}
+.fact{padding:18px 0;border-top:1px solid var(--rule)}
+.fact:first-child{border-top:0;padding-top:0}
+.fact dt{font-size:13.5px;font-weight:500;color:var(--soft);margin-bottom:6px}
+.fact dd{margin:0;font-size:15.5px}
+.fact dd p{margin:0}
+.msg,.who{margin:0;padding:0;list-style:none}
+.msg li{padding:0 0 10px}
+.msg li b{display:block;font-family:var(--serif);font-weight:500;font-size:18.5px;line-height:1.3}
+.msg li span{color:var(--slate);font-size:14.5px}
+.who li{padding-bottom:8px}
+.who li b{font-weight:500}
+
+.demo{position:sticky;top:150px}
+.frame{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:18px}
+.browser{background:var(--white);border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.bar{padding:8px 12px;border-bottom:1px solid var(--rule);font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.viewport{position:relative;width:100%;aspect-ratio:16/10;overflow:hidden;background:var(--panel)}
+.viewport iframe,.phonevp iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-size:14px}
+.phoneframe{display:flex;justify-content:center;padding:26px 18px}
+.phonevp{position:relative;width:min(330px,100%);border:8px solid var(--ink);border-radius:44px;overflow:hidden;background:#10142B}
+.demo-foot{display:flex;justify-content:space-between;align-items:baseline;gap:18px;margin-top:12px;font-size:14px;color:var(--slate)}
+.demo-foot a{white-space:nowrap;font-weight:500}
+.mobile-open{display:none}
+
+.launch{margin-top:64px;display:grid;grid-template-columns:4fr 7fr;gap:72px}
+.launch h3{font-family:var(--serif);font-weight:400;font-size:28px;margin:0 0 6px;letter-spacing:-.01em}
+.launch .why{color:var(--slate);font-size:15px;margin:0}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;padding:16px 0;border-top:1px solid var(--rule);font-size:15.5px}
+.steps li::before{content:counter(s);font-family:var(--serif);font-size:22px;line-height:1.1;color:var(--soft)}
+.steps li b{font-weight:500}
+.kpi{margin-top:4px;padding:16px 18px;background:var(--panel);border-radius:6px;font-size:15px}
+.kpi b{font-weight:500}
+
+.pager{display:flex;justify-content:space-between;margin-top:72px;padding-top:24px;border-top:1px solid var(--rule)}
+.pager button{background:none;border:0;padding:0;cursor:pointer;text-align:left;font:inherit;color:var(--ink)}
+.pager button:last-child{text-align:right;margin-left:auto}
+.pager small{display:block;font-size:13px;color:var(--soft)}
+.pager span{font-family:var(--serif);font-size:24px}
+.pager button:hover span{color:var(--navy);text-decoration:underline;text-underline-offset:4px}
+
+/* experience */
+.exp-view{padding:72px 0 96px;display:grid;grid-template-columns:4fr 7fr;gap:72px}
+.exp-view h2{font-family:var(--serif);font-weight:400;font-size:clamp(40px,4.4vw,58px);line-height:1.02;letter-spacing:-.02em;margin:0}
+.exp-view p{margin:0 0 16px;font-size:16.5px;max-width:64ch}
+.exp{margin:28px 0 0;padding:0;list-style:none}
+.exp li{display:grid;grid-template-columns:200px 1fr;gap:24px;padding:16px 0;border-top:1px solid var(--rule);font-size:15.5px}
+.exp li b{font-weight:500}
+.roles{margin-top:36px;display:grid;gap:0}
+.roles div{display:grid;grid-template-columns:200px 1fr;gap:24px;padding:14px 0;border-top:1px solid var(--rule);font-size:15.5px}
+.roles b{font-weight:500}
+.roles span{color:var(--slate)}
+
+footer{border-top:1px solid var(--rule)}
+footer .wrap{padding-top:40px;padding-bottom:40px;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:20px}
+footer h2{font-family:var(--serif);font-weight:400;font-size:26px;margin:0}
+footer .links{display:flex;gap:28px;font-size:15px}
+
+@media (max-width:980px){
+  .wrap{padding:0 24px}
+  .intro,.case-head,.case-body,.launch,.exp-view,.hello,.osec,.split,.seeking,.lead,.why,.hats,.bring,.workwrap{grid-template-columns:1fr;gap:24px}
+  .lead{padding:52px 0 40px}
+  .bring ol{grid-template-columns:1fr}
+  .teamstrip{grid-template-columns:1fr;gap:20px;margin-top:0}
+  .ts-items{grid-template-columns:1fr;gap:12px}
+  .gridwrap{overflow-x:auto;margin-right:-24px;padding-right:24px}
+  .grid{min-width:560px}
+  .grid td:first-child{white-space:nowrap;padding-right:14px}
+  .hello{padding:52px 0 40px}
+  .glance{grid-template-columns:1fr 1fr}
+  .glance div:nth-child(3){padding-left:0;border-left:0}
+  .principles{grid-template-columns:1fr}
+  .tsep{display:none}
+  .intro{padding:56px 0 44px}
+  .creds{grid-template-columns:1fr 1fr}
+  .demo{position:static}
+  .index td.n button{font-size:22px}
+  .tabbar{gap:24px}
+}
+@media (max-width:640px){
+  .index td.d{display:none}
+  .frame{padding:10px}
+  .mobile-open{display:block;margin-top:10px;text-align:center;padding:11px;border:1px solid var(--navy);border-radius:6px;text-decoration:none;font-weight:500}
+  .exp li,.roles div{grid-template-columns:1fr;gap:2px}
+  .pager span{font-size:19px}
+}
+@media (prefers-reduced-motion:reduce){.view{animation:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="row">
+      <button class="mark" data-go="overview">Raya Iyer</button>
+      <a class="contact-link" href="mailto:raya.iyer.pm@gmail.com">Get in touch</a>
+    </div>
+    <nav class="tabbar" aria-label="Portfolio sections">
+      <div class="tgroup"><small>&nbsp;</small><div class="tabs" role="tablist"><button class="tab" role="tab" data-go="overview" id="tab-overview" aria-controls="v-overview">Overview</button></div></div>
+      <span class="tsep"></span><div class="tgroup gtm"><small>Going to market</small><div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-go="tempo" id="tab-tempo" aria-controls="v-tempo">Tempo</button>
+      </div></div>
+      <span class="tsep"></span><div class="tgroup con"><small>Concepts</small><div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-go="keel" id="tab-keel" aria-controls="v-keel">Keel</button>
+        <button class="tab" role="tab" data-go="rounds" id="tab-rounds" aria-controls="v-rounds">Rounds</button>
+        <button class="tab" role="tab" data-go="setup" id="tab-setup" aria-controls="v-setup">Role-based setup</button>
+      </div></div>
+          </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- OVERVIEW -->
+  <section class="view" id="v-overview" role="tabpanel" aria-labelledby="tab-overview">
+    <div class="lead">
+      <div>
+        <p class="who">Raya Iyer</p>
+        <h1>One startup I co&#8209;founded and lead. Three concepts I built on my own.</h1>
+      </div>
+      <div>
+        <p class="sub">Early teams need someone who can find the problem, design the answer, build it and get it in front of customers, without waiting for a full team. This portfolio is my proof that I can.</p>
+        <div class="cta">
+          <button class="btn dark" data-go="tempo">Start with Tempo</button>
+          <a class="btn light" href="mailto:raya.iyer.pm@gmail.com">Get in touch</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="why">
+      <h2>Why I built this</h2>
+      <div class="copy">
+        <p>Anyone can say they're scrappy. I wanted to show it.</p>
+        <p>So instead of a deck of past wins, I picked real problems I care about and took each one as far as I could: starting from the people who have the problem, designing the product, building a version you can use today and working out how it would win in its market.</p>
+        <p>I build with AI tools, which is how one person gets from an idea to a working product in days instead of months.</p>
+        <p>Tempo is now a startup. I co-founded it with three others, and I lead product, design and go-to-market. The other three are concepts I built on my own to pressure-test an idea fast. Every one of them is live, so you can judge the thinking against the real thing.</p>
+      </div>
+    </div>
+
+    <div class="hats">
+      <div>
+        <h2>The hats I wore</h2>
+        <p class="note">What I owned on each one. On Tempo, my co-founders build the product while I lead the rest. The concepts stop before a launch plan on purpose, since they're tests, not businesses.</p>
+      </div>
+      <div class="gridwrap">
+        <table class="grid">
+          <thead><tr><th>Project</th><th>Customer insight</th><th>Positioning</th><th>Product design</th><th>Working build</th><th>Launch plan</th></tr></thead>
+          <tbody>
+            <tr><td><button data-go="tempo">Tempo</button><small>Co-founder, product lead</small></td><td><span class="on g"></span></td><td><span class="on g"></span></td><td><span class="on g"></span></td><td><span class="team">Team</span></td><td><span class="on g"></span></td></tr>
+            <tr><td><button data-go="keel">Keel</button><small>Concept</small></td><td><span class="on"></span></td><td><span class="on"></span></td><td><span class="on"></span></td><td><span class="on"></span></td><td><span class="off"></span></td></tr>
+            <tr><td><button data-go="rounds">Rounds</button><small>Concept</small></td><td><span class="on"></span></td><td><span class="on"></span></td><td><span class="on"></span></td><td><span class="on"></span></td><td><span class="off"></span></td></tr>
+            <tr><td><button data-go="setup">Role-based setup</button><small>Concept</small></td><td><span class="on"></span></td><td><span class="on"></span></td><td><span class="on"></span></td><td><span class="on"></span></td><td><span class="off"></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="workwrap">
+      <h2>The work</h2>
+      <div class="split">
+        <div class="lane gtm">
+          <h3>Going to market</h3>
+          <p>A startup built by a team of four that I lead, with full positioning, messaging and a launch plan.</p>
+          <button class="item" data-go="tempo"><b>Tempo</b><span>SAT prep that shows students a realistic score and where their time pays off. Built by a team of four, led by me.</span><em>View case study</em></button>
+        </div>
+        <div class="lane con">
+          <h3>Concepts</h3>
+          <p>Working prototypes I built to test an idea in someone else's market. Not products I sell.</p>
+          <button class="item" data-go="keel"><b>Keel</b><span>Portfolio rebalancing around financially material sustainability risk</span><em>View concept</em></button>
+          <button class="item" data-go="rounds"><b>Rounds</b><span>A community for clinicians comparing pay and contracts</span><em>View concept</em></button>
+          <button class="item" data-go="setup"><b>Role-based setup</b><span>Onboarding every user at a new hiring platform customer</span><em>View concept</em></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bring">
+      <h2>What that means for your team</h2>
+      <ol>
+        <li><b>I find the sharp problem.</b><span>I start with the people who have it and look for the insight a competitor would miss.</span></li>
+        <li><b>You see it working, fast.</b><span>I design the product and can build the first version myself, so ideas get tested on real users before anyone commits a sprint.</span></li>
+        <li><b>I make it easy to choose.</b><span>Positioning and messaging written by someone who knows exactly what the product does and doesn't do.</span></li>
+        <li><b>I take it to market.</b><span>A launch plan with the first channel, the first customers and the numbers that say whether it's working.</span></li>
+      </ol>
+    </div>
+
+    <div class="closing">
+      <h2>Building something early and need someone who can do all of it?</h2>
+      <a href="mailto:raya.iyer.pm@gmail.com">Let's talk</a>
+    </div>
+  </section>
+
+  <!-- TEMPO -->
+  <section class="view case" id="v-tempo" role="tabpanel" aria-labelledby="tab-tempo" hidden>
+    <div class="kind gtm"><b>Going to market.</b><span>A startup built by a team of four, and I lead it.</span></div>
+    <div class="case-head">
+      <div><h2>Tempo</h2></div>
+      <div>
+        <p class="summary">SAT prep that tells students the truth: what score is realistic, where their minutes pay off and whether the learning held.</p>
+        <div class="meta">Mobile app, with a web companion on the way.</div>
+      </div>
+    </div>
+    <div class="teamstrip">
+      <div class="ts-lead"><span class="ts-dots" aria-hidden="true"><i class="me"></i><i></i><i></i><i></i></span><div><b>A team of four. I lead it.</b><span>Co-founder and product lead</span></div></div>
+      <div class="ts-items">
+        <div><b>I set the direction</b><span>What we build, for whom and in what order.</span></div>
+        <div><b>I own the experience</b><span>The product design, from first flow to the screens you can try here.</span></div>
+        <div><b>I take it to market</b><span>Positioning, messaging and the launch plan below.</span></div>
+      </div>
+    </div>
+    <div class="case-body">
+      <dl class="facts">
+        <div class="fact"><dt>Market insight</dt><dd><p>Families spend heavily on SAT prep with no reliable way to tell whether it's working. Most tools show activity, like questions answered and streaks kept, and leave progress to guesswork.</p></dd></div>
+        <div class="fact"><dt>Positioning</dt><dd><p>For high school students preparing for the SAT and the parents paying for it, Tempo is the study app that shows a realistic score range and spends every minute where it pays off. Unlike question banks, it proves progress instead of promising it.</p></dd></div>
+        <div class="fact"><dt>Messaging</dt><dd><ul class="msg">
+          <li><b>A realistic score, not a promise.</b><span>A forecast range built from students like you that tightens as your data comes in.</span></li>
+          <li><b>Your minutes, spent where they pay off.</b><span>Practice ordered by the return each skill gives per minute.</span></li>
+          <li><b>Mastery you have to earn twice.</b><span>A skill counts only when it holds on a twin question on a different day.</span></li>
+        </ul></dd></div>
+        <div class="fact"><dt>Audience</dt><dd><ul class="who">
+          <li><b>Students</b> use it daily and need to see their effort move the number.</li>
+          <li><b>Parents</b> make the purchase and need proof, shared on terms the student controls.</li>
+          <li><b>Tutors</b> bring it in, with a one-page summary of the student's week before each session.</li>
+        </ul></dd></div>
+        <div class="fact"><dt>Proof behind it</dt><dd><p>13,000 original questions with explanations, tagged by skill, difficulty and time, plus attempt data from my own tutoring students.</p></dd></div>
+      </dl>
+      <div class="demo">
+        <div class="frame phoneframe"><div class="phonevp"><iframe title="Tempo SAT prep app" data-src="tempo.html" data-w="390" data-h="844"></iframe></div></div>
+        <a class="mobile-open" href="tempo.html" target="_blank" rel="noopener">Open Tempo</a>
+        <div class="demo-foot"><span>Tap Get started and enter anything to make an account, since nothing is saved. Then take the four-question diagnostic.</span><a href="tempo.html" target="_blank" rel="noopener">Open full screen</a></div>
+      </div>
+    </div>
+    <div class="launch">
+      <div><h3>Launch plan</h3><p class="why">Lead with tutors, who already hold the family's trust, then let visible progress win the parent.</p></div>
+      <div>
+        <ol class="steps">
+          <li><span><b>Start with tutors.</b> Free for their students. Tutors get the weekly summary, and Tempo earns trusted early users and real data.</span></li>
+          <li><span><b>Win the parent.</b> The weekly recap is where parents see progress, and the reason they pay.</span></li>
+          <li><span><b>Follow the test calendar.</b> Campaigns open about eight weeks before each SAT date, when families decide how to prepare.</span></li>
+          <li><span><b>Expand to schools.</b> Counselors and test prep centers get a group view built from the tutor summary.</span></li>
+        </ol>
+        <div class="kpi"><b>Success measures:</b> diagnostic completion, students still studying in week two, and test-day scores landing inside the forecast range.</div>
+      </div>
+    </div>
+    <div class="pager"><button data-go="overview"><small>Back to</small><span>Overview</span></button><button data-go="keel"><small>Next</small><span>Keel</span></button></div>
+  </section>
+
+  <!-- KEEL -->
+  <section class="view case" id="v-keel" role="tabpanel" aria-labelledby="tab-keel" hidden>
+    <div class="kind con"><b>Concept.</b><span>A working prototype I built to test an idea in someone else's market. Not a product I sell.</span></div>
+    <div class="case-head">
+      <div><h2>Keel</h2></div>
+      <div>
+        <p class="summary">Rebalance a portfolio around the sustainability risks that actually move returns, without the politics of a label.</p>
+        <div class="meta">Web app concept built on SASB's industry-specific materiality, to test a hypothesis. Positioning, product design and build by me.</div>
+      </div>
+    </div>
+    <div class="case-body">
+      <dl class="facts">
+        <div class="fact"><dt>Insight</dt><dd><p>The ESG label has become a liability, and asset managers are dropping it. The underlying need hasn't gone away: investors still want sustainability risk managed. The conversation has moved from values to financial materiality, and advisors need a way to act on it that holds up with any client.</p></dd></div>
+        <div class="fact"><dt>Hypothesis</dt><dd><p>If sustainability is framed as financially material risk instead of values, advisors can act on it with any client, and a rebalancer that explains every trade becomes the easiest way to do it.</p></dd></div>
+        <div class="fact"><dt>Positioning</dt><dd><p>For financial advisors managing sustainability risk across client portfolios, Keel is the rebalancer that focuses on the risks SASB standards identify as financially material for each industry. Unlike ESG funds and scores, it starts from what the client already owns and explains every trade in terms of risk, not politics.</p></dd></div>
+        <div class="fact"><dt>Messaging</dt><dd><ul class="msg">
+          <li><b>Risk, not rhetoric.</b><span>Built on the issues that are financially material for each industry, so the case stands with any client.</span></li>
+          <li><b>Every trade has a reason.</b><span>Advisors can explain each change to a client in one sentence.</span></li>
+          <li><b>Honest about tradeoffs.</b><span>When a goal can't be met, Keel names the limit in the way.</span></li>
+        </ul></dd></div>
+        <div class="fact"><dt>Audience</dt><dd><ul class="who">
+          <li><b>Independent advisors</b> make the purchase and need a defensible way to manage sustainability risk.</li>
+          <li><b>Their clients</b> see the outcome and want to know what changed and why.</li>
+        </ul></dd></div>
+        <div class="fact"><dt>Why now</dt><dd><p>The ISSB is updating the SASB standards through 2026, which keeps industry materiality at the center of sustainability disclosure even as the ESG label fades.</p></dd></div>
+      </dl>
+      <div class="demo">
+        <div class="frame"><div class="browser">
+          <div class="bar">Keel, sustainability risk rebalancer</div>
+          <div class="viewport"><div class="loading">Loading Keel</div><iframe title="Keel portfolio rebalancer" data-src="esg.html" data-w="1280" data-h="800"></iframe></div>
+        </div></div>
+        <a class="mobile-open" href="esg.html" target="_blank" rel="noopener">Open Keel</a>
+        <div class="demo-foot"><span>Select Rebalance and review the reasons on the Trades tab. Then raise the carbon target to 70%.</span><a href="esg.html" target="_blank" rel="noopener">Open full screen</a></div>
+      </div>
+    </div>
+    <div class="pager"><button data-go="tempo"><small>Previous</small><span>Tempo</span></button><button data-go="rounds"><small>Next</small><span>Rounds</span></button></div>
+  </section>
+
+  <!-- ROUNDS -->
+  <section class="view case" id="v-rounds" role="tabpanel" aria-labelledby="tab-rounds" hidden>
+    <div class="kind con"><b>Concept.</b><span>A working prototype I built to test an idea in someone else's market. Not a product I sell.</span></div>
+    <div class="case-head">
+      <div><h2>Rounds</h2></div>
+      <div>
+        <p class="summary">A community where clinicians help each other with pay, contracts and career decisions.</p>
+        <div class="meta">Mobile app concept, built to test a hypothesis. Product design and build by me.</div>
+      </div>
+    </div>
+    <div class="case-body">
+      <dl class="facts">
+        <div class="fact"><dt>Insight</dt><dd><p>Clinicians negotiate pay and contracts with far less information than the employers hiring them, and mostly fill the gap by asking each other.</p></dd></div>
+        <div class="fact"><dt>Hypothesis</dt><dd><p>If every question becomes content others can use, through polls, contract checks and pay check-ins, the community grows itself.</p></dd></div>
+        <div class="fact"><dt>Positioning</dt><dd><p>For clinicians weighing an offer or a contract, Rounds is the community where every answer makes the next decision easier. Unlike salary sites, it pairs the numbers with the context behind them.</p></dd></div>
+      </dl>
+      <div class="demo">
+        <div class="frame"><div class="browser">
+          <div class="bar">ash112909.github.io/rounds-demo</div>
+          <div class="viewport"><div class="loading">Loading Rounds</div><iframe title="Rounds clinician community concept" data-src="https://ash112909.github.io/rounds-demo/" data-w="1280" data-h="800"></iframe></div>
+        </div></div>
+        <a class="mobile-open" href="https://ash112909.github.io/rounds-demo/" target="_blank" rel="noopener">Open Rounds</a>
+        <div class="demo-foot"><span>Vote on a poll, post a question with the suggested poll, then run a contract check.</span><a href="https://ash112909.github.io/rounds-demo/" target="_blank" rel="noopener">Open full screen</a></div>
+      </div>
+    </div>
+    <div class="pager"><button data-go="keel"><small>Previous</small><span>Keel</span></button><button data-go="setup"><small>Next</small><span>Role-based setup</span></button></div>
+  </section>
+
+  <!-- SETUP -->
+  <section class="view case" id="v-setup" role="tabpanel" aria-labelledby="tab-setup" hidden>
+    <div class="kind con"><b>Concept.</b><span>A working prototype I built to test an idea in someone else's market. Not a product I sell.</span></div>
+    <div class="case-head">
+      <div><h2>Role-based setup</h2></div>
+      <div>
+        <p class="summary">Getting every person at a new hiring platform customer ready on day one.</p>
+        <div class="meta">Web prototype, built to test a hypothesis. Product design and build by me.</div>
+      </div>
+    </div>
+    <div class="case-body">
+      <dl class="facts">
+        <div class="fact"><dt>Insight</dt><dd><p>A hiring platform isn't truly sold at signature. It's sold when six different people at the customer are set up and using it, and each of them needs something different.</p></dd></div>
+        <div class="fact"><dt>Hypothesis</dt><dd><p>Setup tailored to each role gets a customer to its first hire faster, and a fast first hire is what turns a new customer into a renewal.</p></dd></div>
+        <div class="fact"><dt>Positioning</dt><dd><p>For customer teams onboarding a new account, role-based setup gives each person only what they need on day one. Unlike one-size onboarding, it doesn't treat a recruiter and an IT admin the same way.</p></dd></div>
+      </dl>
+      <div class="demo">
+        <div class="frame"><div class="browser">
+          <div class="bar">ash112909.github.io/hq-tool-demo</div>
+          <div class="viewport"><div class="loading">Loading the prototype</div><iframe title="Role-based setup concept" data-src="https://ash112909.github.io/hq-tool-demo/" data-w="1280" data-h="800"></iframe></div>
+        </div></div>
+        <a class="mobile-open" href="https://ash112909.github.io/hq-tool-demo/" target="_blank" rel="noopener">Open the prototype</a>
+        <div class="demo-foot"><span>Step through setup for each of the six roles and compare what changes.</span><a href="https://ash112909.github.io/hq-tool-demo/" target="_blank" rel="noopener">Open full screen</a></div>
+      </div>
+    </div>
+    <div class="pager"><button data-go="rounds"><small>Previous</small><span>Rounds</span></button><button data-go="overview"><small>Back to</small><span>Overview</span></button></div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>Raya Iyer</h2>
+    <div class="links">
+      <a href="mailto:raya.iyer.pm@gmail.com">raya.iyer.pm@gmail.com</a>
+      <a href="https://www.linkedin.com/in/rayaiyer/" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+const views=['overview','tempo','keel','rounds','setup'];
+function fit(scope){
+  scope.querySelectorAll('.phonevp').forEach(v=>{
+    const f=v.querySelector('iframe'),w=+f.dataset.w,h=+f.dataset.h,cw=v.clientWidth;if(!cw)return;
+    const s=cw/w;f.style.width=w+'px';f.style.height=h+'px';f.style.transform=`scale(${s})`;v.style.height=(h*s+16)+'px';
+  });
+  scope.querySelectorAll('.viewport').forEach(v=>{
+    const f=v.querySelector('iframe'),w=+f.dataset.w,h=+f.dataset.h,cw=v.clientWidth;if(!cw)return;
+    f.style.width=w+'px';f.style.height=h+'px';f.style.transform=`scale(${cw/w})`;
+  });
+}
+function show(id,push){
+  if(!views.includes(id))id='overview';
+  views.forEach(v=>{
+    const on=v===id;document.getElementById('v-'+v).hidden=!on;
+    const t=document.getElementById('tab-'+v);t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;
+  });
+  const view=document.getElementById('v-'+id);
+  view.querySelectorAll('iframe[data-src]').forEach(f=>{if(!f.src){f.src=f.dataset.src;f.addEventListener('load',()=>{const l=f.parentElement.querySelector('.loading');if(l)l.remove();});}});
+  fit(view);
+  const bar=document.querySelector('.tabbar'),t=document.getElementById('tab-'+id);bar.scrollLeft=Math.max(0,t.offsetLeft-bar.offsetLeft-24);
+  if(push){try{history.pushState(null,'','#'+id);}catch(e){/* preview sandboxes block address changes; tabs still work */}}
+  window.scrollTo(0,0);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){show(b.dataset.go,true);}});
+const tabs=[...document.querySelectorAll('.tab')];
+tabs.forEach((t,i)=>t.addEventListener('keydown',e=>{
+  if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+  const n=tabs[(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length];n.focus();show(n.dataset.go,true);
+}));
+addEventListener('popstate',()=>show(location.hash.slice(1),false));
+addEventListener('resize',()=>fit(document));
+let startId='overview';try{startId=location.hash.slice(1)||'overview';}catch(e){}
+show(startId,false);
+</script>
+</body>
+</html>

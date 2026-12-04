@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tempo, SAT prep prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Spline+Sans+Mono:wght@400..700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#10142B; --s1:#181E3C; --s2:#232B58;
+  --line:rgba(160,172,224,.17); --line2:rgba(160,172,224,.09);
+  --ink:#F2F4FD; --mut:#9BA3C9;
+  --vio:#8B7BFF; --cor:#FF6B5E; --mint:#3BDFA8; --amb:#FFB341; --red:#FF5E54;
+  --grad:linear-gradient(118deg,#8B7BFF,#FF6B5E);
+  --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:#070A1A;font-family:"Instrument Sans",system-ui,-apple-system,sans-serif;color:var(--ink);display:flex;justify-content:center;align-items:center;font-size:15px;line-height:1.5}
+.disp{font-family:"Bricolage Grotesque","Instrument Sans",sans-serif}
+.num{font-family:"Spline Sans Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#phone{width:390px;height:844px;max-height:100vh;background:var(--bg);position:relative;display:flex;flex-direction:column;overflow:hidden;border-radius:40px;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+@media(max-width:430px){#phone{width:100vw;height:100vh;height:100dvh;border-radius:0}}
+#banner{color:#6B74A3;font-size:10.5px;text-align:center;padding:7px 0 5px;letter-spacing:.3px}
+#banner b{color:#AEB6DF;font-weight:600}
+#mission{display:flex;align-items:center;justify-content:space-between;padding:8px 18px 10px;border-bottom:1px solid var(--line2)}
+#mission[hidden]{display:none}
+#mission .dleft b{font-size:19px}
+#mission .dleft span{font-size:11px;color:var(--mut);display:block;margin-top:-3px}
+.rhythm{display:flex;gap:5px;align-items:center}
+.rhythm i{width:7px;height:16px;border-radius:4px;background:var(--line)}
+.rhythm i.hit{background:var(--mint);height:22px}
+.rhythm i.miss{background:var(--red);opacity:.65;height:12px}
+.rhythm i.todaybar{background:var(--amb);height:22px;animation:beat 1.6s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.68)}}
+#mission .mins{font-size:11.5px;color:var(--mut);text-align:right}
+#mission .mins b{color:var(--ink);font-size:13px}
+#scroll{flex:1;overflow-y:auto;padding:16px 18px 30px;overscroll-behavior:contain}
+#tabs{display:flex;background:rgba(10,13,30,.9);border-top:1px solid var(--line2);padding:7px 2px calc(9px + env(safe-area-inset-bottom))}
+#tabs button{flex:1;border:0;background:none;font:inherit;font-size:10.5px;color:#6B74A3;padding:4px 0 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+#tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tabs button.on{color:var(--ink)}
+#tabs button.on svg{stroke:url(#tabgrad)}
+#tabs button .dot{width:4px;height:4px;border-radius:50%;background:transparent}
+#tabs button.on .dot{background:var(--cor)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--vio);outline-offset:2px}
+
+h1{font-size:28px;line-height:1.08;margin:4px 0 6px;font-weight:700;letter-spacing:-.02em}
+h1.disp,h2.disp{font-weight:700}
+h2{font-size:18px;margin:22px 0 10px;font-weight:700}
+h3{font-size:15px;margin:0 0 4px;font-weight:600}
+.sub{color:var(--mut);font-size:13.5px;margin:0 0 14px}
+.small{font-size:12.5px}.mut{color:var(--mut)}
+.gradtx{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:15px 16px;margin-bottom:12px}
+.hero{background:linear-gradient(var(--s1),var(--s1)) padding-box,linear-gradient(130deg,rgba(139,123,255,.55),rgba(255,107,94,.45)) border-box;border:1px solid transparent;box-shadow:0 10px 50px -18px rgba(139,123,255,.45)}
+.rule{border:0;border-top:1px solid var(--line2);margin:12px 0}
+.row{display:flex;align-items:center;gap:10px}.sp{justify-content:space-between}
+.tag{display:inline-block;font-size:11.5px;padding:3.5px 10px;border-radius:999px;font-weight:600;background:var(--s2);color:var(--mut)}
+.tag.ok{background:rgba(59,223,168,.16);color:var(--mint)}
+.tag.warn{background:rgba(255,179,65,.16);color:var(--amb)}
+.tag.bad{background:rgba(255,94,84,.16);color:var(--red)}
+.tag.vio{background:rgba(139,123,255,.18);color:#B3A8FF}
+.btn{display:block;width:100%;border:0;background:var(--grad);color:#fff;font:inherit;font-weight:700;padding:14px;border-radius:14px;cursor:pointer;font-size:15px;transition:transform .08s;box-shadow:0 6px 24px -8px rgba(255,107,94,.5)}
+.btn:active{transform:scale(.98)}
+.btn.sec{background:var(--s2);color:var(--ink);box-shadow:none}
+.btn.quiet{background:none;color:var(--mut);border:1px solid var(--line);box-shadow:none}
+.btn[disabled]{opacity:.35;cursor:default}
+.btn+.btn{margin-top:8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--s1);border-radius:999px;padding:9px 16px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink);transition:transform .08s}
+.chip:active{transform:scale(.95)}
+.chip.on{background:var(--grad);border-color:transparent;font-weight:700}
+.big{font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.alert{border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:13.5px;line-height:1.5;border:1px solid}
+.alert.warn{background:rgba(255,179,65,.1);border-color:rgba(255,179,65,.3)}
+.alert.info{background:rgba(139,123,255,.1);border-color:rgba(139,123,255,.3)}
+.alert.bad{background:rgba(255,94,84,.1);border-color:rgba(255,94,84,.35)}
+.alert a{color:var(--ink);font-weight:700}
+a{color:#B3A8FF}
+.bar{height:8px;border-radius:9px;background:var(--s2);overflow:hidden}.bar i{display:block;height:100%;background:var(--mint);border-radius:9px}
+input[type=range]{width:100%;accent-color:var(--vio);height:30px}
+textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:12px;padding:11px;resize:none;background:var(--s2);color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td,th{padding:7px 4px;border-bottom:1px solid var(--line2);text-align:left}
+th{color:var(--mut);font-weight:600;font-size:12px}
+.foot{font-size:12px;color:var(--mut);margin-top:8px;line-height:1.45}
+.seg{display:flex;background:rgba(0,0,0,.25);border-radius:13px;padding:3px;margin-bottom:16px}
+.seg button{flex:1;border:0;background:none;font:inherit;font-size:13.5px;padding:9px 2px;border-radius:10px;cursor:pointer;color:var(--mut)}
+.seg button.on{background:var(--s2);color:var(--ink);font-weight:700}
+
+/* trajectory */
+.traj{width:100%;display:block;margin:6px 0 2px}
+.traj .hist{stroke-dasharray:420;stroke-dashoffset:0}
+.drawme .hist{animation:draw 1.1s cubic-bezier(.4,.1,.3,1) both}
+.drawme .cone,.drawme .tlab{animation:fadein .6s .8s both}
+.drawme .tdot{animation:fadein .4s .6s both}
+@keyframes draw{from{stroke-dashoffset:420}to{stroke-dashoffset:0}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.pulse{animation:pul 2s ease-in-out infinite}
+@keyframes pul{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* practice */
+#clockwrap{display:flex;flex-direction:column;align-items:center;margin:2px 0 12px;position:relative;border-radius:22px;padding:10px 0 6px;transition:background .4s}
+#clockwrap.p1{background:radial-gradient(circle at 50% 42%,rgba(255,179,65,.14),transparent 70%)}
+#clockwrap.p2{background:radial-gradient(circle at 50% 42%,rgba(255,94,84,.2),transparent 70%)}
+#clockwrap.p2 .ringface{animation:rpulse 1.1s ease-in-out infinite}
+@keyframes rpulse{0%,100%{filter:none}50%{filter:drop-shadow(0 0 14px rgba(255,94,84,.8))}}
+.clock-meta{display:flex;gap:20px;margin-top:4px;font-size:12px;color:var(--mut);align-items:center}
+.clock-meta b{color:var(--ink)}
+select{background:var(--s2);color:var(--ink);border:1px solid var(--line);border-radius:8px;font:inherit;font-size:12px;padding:2px 4px}
+.opt{display:flex;align-items:center;gap:13px;width:100%;text-align:left;border:1px solid var(--line);background:var(--s1);border-radius:14px;padding:12px 14px;margin:8px 0;font:inherit;font-size:15.5px;cursor:pointer;color:var(--ink);transition:transform .08s}
+.opt:active{transform:scale(.985)}
+.opt .bub{width:30px;height:30px;flex:none;border-radius:10px;border:1.5px solid var(--mut);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--mut)}
+.opt.on{border-color:var(--vio);background:rgba(139,123,255,.12)}
+.opt.on .bub{background:var(--vio);border-color:var(--vio);color:#fff}
+.opt.right{border-color:var(--mint);background:rgba(59,223,168,.12)}
+.opt.right .bub{background:var(--mint);border-color:var(--mint);color:#07142C}
+.opt.wrong{border-color:var(--red);background:rgba(255,94,84,.12)}
+.opt.wrong .bub{background:var(--red);border-color:var(--red);color:#fff}
+.conf{display:flex;gap:8px}
+.conf button{flex:1;border:1px solid var(--line);background:var(--s1);border-radius:12px;padding:10px 4px;font:inherit;font-size:13.5px;cursor:pointer;color:var(--ink)}
+.conf button.on{background:var(--grad);border-color:transparent;font-weight:700}
+.locks{display:flex;gap:7px;position:relative}
+.lockb{flex:1;border:1px solid var(--line);border-radius:12px;padding:9px 4px;text-align:center;font-size:12px;color:var(--mut);background:var(--s1)}
+.lockb.on{border-color:var(--mint);background:rgba(59,223,168,.13);color:var(--mint);font-weight:700;box-shadow:0 0 18px -6px rgba(59,223,168,.8)}
+.lockb .num{display:block;font-size:16px}
+@keyframes lockin{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+.lockb.pop{animation:lockin .45s cubic-bezier(.3,1.4,.5,1)}
+.pbit{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;pointer-events:none;animation:fly .7s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+
+/* mastery */
+.sheet-row{display:flex;align-items:center;gap:9px;padding:11px 2px;border-bottom:1px solid var(--line2)}
+.sheet-row:last-child{border-bottom:0}
+.sheet-row .nm{flex:1;font-size:14px}
+.pip{width:24px;height:24px;border-radius:8px;border:1.5px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;font-size:10px;color:transparent}
+.pip.on{border-color:var(--mint);background:rgba(59,223,168,.18);color:var(--mint)}
+.sheet-row.locked{background:linear-gradient(90deg,rgba(59,223,168,.08),transparent);border-radius:10px}
+
+/* allocation */
+.stack{display:flex;height:34px;border-radius:11px;overflow:hidden;border:1px solid var(--line)}
+.stack i{display:block;height:100%}
+.leg{display:flex;align-items:center;gap:8px;font-size:13px;padding:6px 0}
+.leg .sw{width:12px;height:12px;border-radius:4px;flex:none}
+.toggle{width:46px;height:27px;border-radius:999px;background:var(--s2);position:relative;cursor:pointer;flex:none;border:1px solid var(--line);transition:background .15s}
+.toggle:after{content:"";position:absolute;top:2.5px;left:3px;width:20px;height:20px;border-radius:50%;background:#AEB6DF;transition:left .15s,background .15s}
+.toggle.on{background:rgba(59,223,168,.25);border-color:var(--mint)}.toggle.on:after{left:21px;background:var(--mint)}
+.msg{padding:10px 14px;border-radius:16px;margin:6px 0;max-width:86%;font-size:14px;line-height:1.45}
+.msg.me{background:var(--grad);color:#fff;margin-left:auto;border-bottom-right-radius:5px}
+.msg.t{background:var(--s2);border-bottom-left-radius:5px}
+.attach{display:flex;gap:8px;align-items:center;background:rgba(139,123,255,.1);border:1px dashed rgba(139,123,255,.5);border-radius:11px;padding:9px 12px;font-size:12.5px;margin:8px 0}
+
+/* auth + profile */
+.field{margin-bottom:11px}
+.field label{display:block;font-size:12.5px;color:var(--mut);margin-bottom:5px}
+.field input{width:100%;font:inherit;background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--ink)}
+.sso{display:flex;gap:8px}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--grad);border:0;color:#fff;font-weight:700;cursor:pointer;font-size:13px;flex:none}
+
+/* weekly recap story */
+.story{min-height:100%;display:flex;flex-direction:column;border-radius:22px;padding:18px;cursor:pointer}
+.story.s0{background:radial-gradient(130% 90% at 15% 0%,rgba(139,123,255,.5),transparent 70%),var(--s1)}
+.story.s1{background:radial-gradient(130% 90% at 85% 0%,rgba(255,107,94,.45),transparent 70%),var(--s1)}
+.story.s2{background:radial-gradient(130% 90% at 50% 0%,rgba(59,223,168,.4),transparent 70%),var(--s1)}
+.sbars{display:flex;gap:5px}
+.sbars i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.22)}
+.sbars i.done{background:#fff}
+.story .k{font-size:14.5px;color:rgba(242,244,253,.72);margin:0 0 8px;line-height:1.45}
+.story .v{font-size:52px;line-height:1.04;font-weight:700;letter-spacing:-.03em}
+.story .x{align-self:flex-end;background:none;border:0;color:rgba(255,255,255,.7);font-size:24px;cursor:pointer;padding:2px 8px;margin-top:4px}
+
+/* onboarding */
+.ob-step{min-height:100%;display:flex;flex-direction:column}
+.ob-head{font-size:12.5px;color:var(--mut);margin-bottom:16px}
+.dots{display:flex;gap:6px;margin:12px 0 6px}
+.dots i{width:26px;height:4px;border-radius:4px;background:var(--s2)}
+.dots i.on{background:var(--grad)}
+.spacer{flex:1;min-height:18px}
+.bignum-wrap{text-align:center;padding:22px 16px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<svg width="0" height="0" aria-hidden="true"><defs>
+<linearGradient id="tabgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B7BFF"/><stop offset="1" stop-color="#FF6B5E"/></linearGradient>
+<linearGradient id="histgrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3BDFA8"/><stop offset="1" stop-color="#8B7BFF"/></linearGradient>
+<linearGradient id="conegrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgba(139,123,255,.4)"/><stop offset="1" stop-color="rgba(255,107,94,.22)"/></linearGradient>
+</defs></svg>
+<div id="phone">
+  <div id="banner"><b>Tempo</b> prototype, simulated data</div>
+  <div id="mission" hidden></div>
+  <div id="scroll"></div>
+  <div id="tabs"></div>
+</div>
+<script>
+// ------------------------------------------------------------------
+// state + fake data
+// ------------------------------------------------------------------
+const S = {
+  screen:'welcome', revealed:false, calcT:false, bRevealed:false,
+  acct:{name:'',email:'',grade:'11th',who:'student',retake:false,prevScore:1150,ext:false},
+  base:null, notif:{morning:true,walkaway:true,wrapped:true},
+  tab:'today', sub:{plan:'forecast', proof:'mastery', people:'family'},
+  name:'Maya', testDate:'Mar 14', daysLeft:120, baseline:1090, goal:1400,
+  minutes:30, sessionMin:12, drewTraj:false,
+  share:true, sharedFields:{adherence:true,forecast:true,errors:false},
+  replanDismissed:false, movedTonight:false, recap:{open:false,slide:0},
+  chat:[{w:'t',t:'Hi Maya, I looked at your attempt on the systems question. You spent 2:40 and marked it "sure." Want to walk through where the setup went sideways?'}],
+  chatDraft:'', attached:true,
+  sess:null
+};
+const skills = [
+  {n:'Linear equations',     ppm:1.9, col:'#8B7BFF', mast:[true,true,true],   trap:null},
+  {n:'Systems of equations', ppm:3.1, col:'#FF6B5E', mast:[true,false,false], trap:'Solves for the wrong variable'},
+  {n:'Percent and ratios',   ppm:2.7, col:'#FFB341', mast:[false,false,false],trap:'Percent of, versus percent change'},
+  {n:'Words in context',     ppm:1.2, col:'#5AB8FF', mast:[true,true,false],  trap:'Picks the most extreme choice'},
+  {n:'Boundaries',           ppm:2.2, col:'#3BDFA8', mast:[true,false,true],  trap:'Comma-splice blind spot'},
+  {n:'Quadratics',           ppm:0.6, col:'#FF5E54', mast:[false,false,false],trap:'Sign error when factoring', plateau:true}
+];
+const qs = [
+  {skill:'Systems of equations', diff:'Medium', target:95, bail:140,
+   q:'If 3x + 2y = 19 and x − y = −2, what is the value of y?',
+   opts:['2','3','4','5'], ans:3,
+   why:'From the second equation, x = y − 2. Substitute into the first: 3(y − 2) + 2y = 19, so 5y − 6 = 19 and y = 5.',
+   trap:'Solves for the wrong variable'},
+  {skill:'Percent and ratios', diff:'Easy', target:60, bail:100,
+   q:'A jacket costs $80 and is discounted 25%. What is the sale price, in dollars?',
+   opts:['20','55','60','65'], ans:2,
+   why:'A 25% discount means you pay 75% of the price: 0.75 × 80 = 60. Choosing 20 is the trap. That is the discount, not the price.',
+   trap:'Percent of, versus percent change'},
+  {skill:'Boundaries', diff:'Medium', target:55, bail:90,
+   q:'The museum opened in 1902 ___ it has since expanded twice. Which choice completes the text so it conforms to the conventions of Standard English?',
+   opts:[', and',' and',', however',', it'], ans:0,
+   why:'Two independent clauses need a comma plus a coordinating conjunction. ", however" and ", it" both create comma splices.',
+   trap:'Comma-splice blind spot'},
+  {skill:'Systems of equations', diff:'Hard', target:130, bail:170,
+   q:'If 2a + b = 11 and a + 3b = 18, what is the value of a + b?',
+   opts:['5','7','8','11'], ans:2,
+   why:'From the first equation, b = 11 − 2a. Then a + 3(11 − 2a) = 18 gives a = 3, so b = 5 and a + b = 8.',
+   trap:'Solves for the wrong variable'}
+];
+const retests = [
+  {n:'Percent change, versus percent of', why:'Sure, and wrong, on Tuesday', due:'today', tag:'sure-but-wrong'},
+  {n:'Comma splice with "however"', why:'Sure, and wrong, on Sunday', due:'today', tag:'sure-but-wrong'},
+  {n:'Systems: substitution setup', why:'Right, but 62s over target', due:'tomorrow', tag:'slow'},
+  {n:'Words in context: tone', why:'Right, but marked a guess', due:'Saturday', tag:'guess'}
+];
+const COHORT_N = 412;
+
+// ------------------------------------------------------------------
+// helpers
+// ------------------------------------------------------------------
+const $ = s => document.querySelector(s);
+const fmt = s => Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function forecastFor(min){
+  const mid = S.baseline + Math.round(Math.pow(min,0.62)*21.5);
+  const w = Math.round(70 - Math.min(min,60)*0.35);
+  return {lo:mid-w, hi:mid+w, mid};
+}
+function verdict(f){
+  if(f.hi>=S.goal) return {t:'On track',c:'ok'};
+  if(f.hi>=S.goal-70) return {t:'A stretch',c:'warn'};
+  return {t:'Not by '+S.testDate,c:'bad'};
+}
+function currentEst(){ const f=forecastFor(S.minutes); return Math.round(S.baseline+(f.mid-S.baseline)*0.33); }
+function compose(m){
+  const pool = skills.filter(s=>!s.plateau && s.mast.filter(Boolean).length<3).sort((a,b)=>b.ppm-a.ppm);
+  const shares=[0.42,0.33,0.25]; const out=[]; let left=m;
+  for(let i=0;i<Math.min(3,pool.length) && left>2;i++){
+    const use=Math.min(Math.max(3,Math.round(m*shares[i])),left); left-=use;
+    out.push({s:pool[i], min:use, nq:Math.max(1,Math.round(use/1.9))});
+  }
+  return out;
+}
+function gainFor(m){ return (m*0.19).toFixed(1); }
+function countTo(el, to){
+  if(!el) return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ el.textContent=to; return; }
+  const from=to-120, t0=performance.now(), D=900;
+  (function f(now){const k=Math.min(1,(now-t0)/D), e=1-Math.pow(1-k,3);
+    el.textContent=Math.round(from+(to-from)*e); if(k<1)requestAnimationFrame(f);})(t0);
+}
+
+// ------------------------------------------------------------------
+// trajectory: the one living object
+// ------------------------------------------------------------------
+function trajSVG(animate){
+  const f=forecastFor(S.minutes), cur=currentEst();
+  const W=338,H=190,L=34,R=10,T=16,B=26;
+  const x0=L, x1=W-R, xToday=x0+(x1-x0)*0.24;
+  const ymin=1040,ymax=1460;
+  const Y=v=>T+(ymax-v)/(ymax-ymin)*(H-T-B);
+  const hist=[[0,S.baseline],[0.06,1096],[0.12,1112],[0.18,1131],[0.24,cur]]
+    .map(p=>[x0+(x1-x0)*p[0],Y(p[1])]);
+  const path='M'+hist.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L');
+  const cone=`M${xToday} ${Y(cur)} L${x1} ${Y(f.hi)} L${x1} ${Y(f.lo)} Z`;
+  const grid=[1100,1200,1300,1400].map(v=>
+    `<line x1="${x0}" y1="${Y(v)}" x2="${x1}" y2="${Y(v)}" stroke="rgba(160,172,224,.08)"/>
+     <text x="${x0-6}" y="${Y(v)+3.5}" text-anchor="end" font-size="9.5" fill="#6B74A3" font-family="'Spline Sans Mono',monospace">${v}</text>`).join('');
+  return `<svg class="traj ${animate?'drawme':''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Score trajectory from baseline ${S.baseline} toward a ${f.lo} to ${f.hi} range on test day">
+    ${grid}
+    <line x1="${x0}" y1="${Y(S.goal)}" x2="${x1}" y2="${Y(S.goal)}" stroke="#FF6B5E" stroke-width="1.3" stroke-dasharray="5 5" opacity=".8"/>
+    <text x="${x1}" y="${Y(S.goal)-5}" text-anchor="end" font-size="10" fill="#FF8A7E" font-family="'Spline Sans Mono',monospace">goal ${S.goal}</text>
+    <path class="cone" d="${cone}" fill="url(#conegrad)"/>
+    <path class="hist" d="${path}" fill="none" stroke="url(#histgrad)" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="${x0}" cy="${Y(S.baseline)}" r="3.4" fill="#3BDFA8"/>
+    <circle class="tdot pulse" cx="${xToday}" cy="${Y(cur)}" r="5" fill="#8B7BFF"/>
+    <circle class="tdot" cx="${xToday}" cy="${Y(cur)}" r="2.3" fill="#fff"/>
+    <text class="tlab" x="${xToday}" y="${Y(cur)-11}" text-anchor="middle" font-size="10" fill="#B3A8FF" font-weight="600">you, ~${cur}</text>
+    <text x="${x0}" y="${H-7}" font-size="9.5" fill="#6B74A3">diagnostic</text>
+    <text class="tlab" x="${x1}" y="${H-7}" text-anchor="end" font-size="9.5" fill="#6B74A3">${S.testDate}: ${f.lo}–${f.hi}</text>
+  </svg>`;
+}
+
+// ------------------------------------------------------------------
+// chronograph
+// ------------------------------------------------------------------
+function clockSVG(t, bail, phase){
+  const R=84, C=2*Math.PI*R, size=216, c=size/2;
+  let ticks='';
+  for(let i=0;i<60;i++){
+    const a=i/60*2*Math.PI, maj=i%5===0, r1=maj?91:95, r2=100;
+    ticks+=`<line x1="${c+r1*Math.sin(a)}" y1="${c-r1*Math.cos(a)}" x2="${c+r2*Math.sin(a)}" y2="${c-r2*Math.cos(a)}" stroke="${maj?'#AEB6DF':'rgba(160,172,224,.3)'}" stroke-width="${maj?2:1}"/>`;
+  }
+  const col = phase===2?'#FF5E54':phase===1?'#FFB341':'#8B7BFF';
+  const frac=Math.min(t/bail,1);
+  return `<svg class="ringface" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">
+    ${ticks}
+    <circle cx="${c}" cy="${c}" r="${R}" stroke="rgba(160,172,224,.15)" stroke-width="9" fill="rgba(24,30,60,.85)"/>
+    <circle id="arc" cx="${c}" cy="${c}" r="${R}" stroke="${col}" stroke-width="9" fill="none" stroke-linecap="round"
+      stroke-dasharray="${C}" stroke-dashoffset="${C*(1-frac)}" transform="rotate(-90 ${c} ${c})" style="filter:drop-shadow(0 0 6px ${col})"/>
+    <line id="hand" x1="${c}" y1="${c+12}" x2="${c}" y2="${c-68}" stroke="${col}" stroke-width="2.5" stroke-linecap="round" transform="rotate(${(t%60)/60*360} ${c} ${c})"/>
+    <circle cx="${c}" cy="${c}" r="4.5" fill="${col}"/>
+    <text id="clocktxt" x="${c}" y="${c+46}" text-anchor="middle" font-family="'Spline Sans Mono',monospace" font-size="26" font-weight="600" fill="#F2F4FD">${fmt(t)}</text>
+  </svg>`;
+}
+
+const icons = {
+  today:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.5v4.5l3 2"/></svg>',
+  plan:'<svg viewBox="0 0 24 24"><path d="M4 19L9 11l4 4 7-10"/><path d="M15.5 5H20v4.5"/></svg>',
+  practice:'<svg viewBox="0 0 24 24"><path d="M4.5 19.5l.9-3.6L16.8 4.5a1.9 1.9 0 012.7 2.7L8.1 18.6l-3.6.9z"/><path d="M14.5 6.8l2.7 2.7"/></svg>',
+  proof:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="8.5" rx="2"/><path d="M8.5 11V7.8a3.5 3.5 0 017 0V11"/></svg>',
+  people:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3 2.9-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><circle cx="16.8" cy="9.5" r="2.5"/><path d="M15.5 14.6c2.6.1 4.4 1.6 5 4.4"/></svg>'
+};
+
+// ------------------------------------------------------------------
+// onboarding
+// ------------------------------------------------------------------
+function welcome(){
+  return `<div class="ob-step">
+  <div class="spacer"></div>
+  <p class="ob-head"><b style="color:var(--ink);font-size:14px">Tempo</b></p>
+  <h1 class="disp" style="font-size:46px">Prove it's<br><span class="gradtx">working.</span></h1>
+  <p class="sub" style="font-size:15.5px;margin-top:10px">SAT prep that tells the truth: what score is realistic, where your minutes pay off, and whether it actually stuck.</p>
+  <div style="margin:4px 0 0">
+    <p class="small" style="margin:7px 0"><span style="color:var(--vio)">●</span>&nbsp; A forecast built from students like you</p>
+    <p class="small" style="margin:7px 0"><span style="color:var(--amb)">●</span>&nbsp; A walk-away clock tuned to your data</p>
+    <p class="small" style="margin:7px 0"><span style="color:var(--mint)">●</span>&nbsp; Mastery you have to earn twice</p>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn" data-a="nav" data-v="auth">Get started</button>
+  <button class="btn quiet" data-a="demoIn">I already have an account</button></div>`;
+}
+function auth(){
+  const ok=S.acct.name&&S.acct.email;
+  return `<div class="ob-step">
+  <p class="ob-head">Create your account</p>
+  <h1 class="disp">Let's make it <span class="gradtx">yours.</span></h1>
+  <div class="sso" style="margin:8px 0 14px">
+    <button class="btn sec" style="flex:1" data-a="authSso">Apple</button>
+    <button class="btn sec" style="flex:1;margin-top:0" data-a="authSso">Google</button>
+  </div>
+  <p class="small mut" style="text-align:center;margin:0 0 12px">or with email</p>
+  <div class="field"><label for="f-name">Name</label><input id="f-name" data-a="f" data-k="name" value="${S.acct.name}" autocomplete="off"></div>
+  <div class="field"><label for="f-email">Email</label><input id="f-email" data-a="f" data-k="email" value="${S.acct.email}" inputmode="email" autocomplete="off"></div>
+  <div class="field"><label for="f-pass">Password</label><input id="f-pass" type="password" placeholder="••••••••" autocomplete="off"></div>
+  <div class="spacer"></div>
+  <p class="foot" style="text-align:center">Prototype. Nothing you type is stored or sent anywhere.</p>
+  <button class="btn" id="authBtn" ${ok?'':'disabled'} data-a="nav" data-v="about">Continue</button></div>`;
+}
+function about(){
+  const a=S.acct;
+  return `<div class="ob-step">
+  <p class="ob-head">About you</p>
+  <h1 class="disp">Who's <span class="gradtx">prepping?</span></h1>
+  <div class="chips" style="margin:4px 0 18px">${[['student','I’m the student'],['parent','I’m a parent']].map(w=>`<button class="chip ${a.who===w[0]?'on':''}" data-a="who" data-v="${w[0]}">${w[1]}</button>`).join('')}</div>
+  <h3 style="margin-bottom:8px">Grade</h3>
+  <div class="chips" style="margin-bottom:18px">${['9th','10th','11th','12th','Gap year'].map(g=>`<button class="chip ${a.grade===g?'on':''}" data-a="grade" data-v="${g}">${g}</button>`).join('')}</div>
+  <h3 style="margin-bottom:8px">Taken the SAT before?</h3>
+  <div class="chips" style="margin-bottom:12px"><button class="chip ${!a.retake?'on':''}" data-a="retake" data-v="0">First time</button><button class="chip ${a.retake?'on':''}" data-a="retake" data-v="1">Retake</button></div>
+  ${a.retake?`<div class="card"><div class="row sp"><span class="small mut">Previous total score</span><b class="num" id="prevv">${a.prevScore}</b></div>
+    <input type="range" min="800" max="1500" step="10" value="${a.prevScore}" data-a="prev" aria-label="Previous score"></div>`:''}
+  <div class="row sp" style="padding:8px 2px"><div><h3>Extended time</h3><span class="small mut">1.5× accommodations: every clock scales</span></div>
+    <button class="toggle ${a.ext?'on':''}" data-a="ext" aria-label="Extended time"></button></div>
+  <div class="spacer"></div>
+  <button class="btn" data-a="aboutNext">Next</button></div>`;
+}
+function parent(){
+  return `<div class="ob-step">
+  <p class="ob-head">Parent setup</p>
+  <h1 class="disp">You ride <span class="gradtx">along.</span></h1>
+  <p class="sub">Tempo belongs to the student. You link to their account and see what they choose to share: study days and the honest forecast, never a surveillance feed. Each week you also get one useful thing to say.</p>
+  <div class="card">
+    <div class="row sp" style="padding:4px 0"><span class="small">Study days and minutes</span><span class="tag ok">shared by default</span></div>
+    <div class="row sp" style="padding:4px 0"><span class="small">Forecast range</span><span class="tag ok">shared by default</span></div>
+    <div class="row sp" style="padding:4px 0"><span class="small">Question-level detail</span><span class="tag">their call</span></div>
+  </div>
+  <button class="btn" data-a="invite">Text my student an invite</button>
+  <button class="btn quiet" data-a="asStudent">Actually, set up as the student</button>
+  <div class="spacer"></div></div>`;
+}
+function dateScreen(){
+  return `<div class="ob-step">
+  <p class="ob-head">Setup: test date</p>
+  <h1 class="disp">When is<br>your <span class="gradtx">test?</span></h1>
+  <p class="sub">We plan backward from the real date, and we'll tell you if it's the wrong one.</p>
+  <div class="chips">${[['Dec 6','23 days'],['Mar 14','120 days'],['May 2','169 days']].map(d=>
+    `<button class="chip ${S.testDate===d[0]?'on':''}" data-a="obDate" data-v="${d[0]}" data-d="${d[1]}">${d[0]}<span class="small" style="opacity:.75">&nbsp; ${d[1]}</span></button>`).join('')}</div>
+  <div class="spacer"></div>
+  <button class="btn" data-a="nav" data-v="baseIntro">Next</button></div>`;
+}
+function baseIntro(){
+  return `<div class="ob-step">
+  <p class="ob-head">Setup: diagnostic</p>
+  <h1 class="disp">First, an honest <span class="gradtx">baseline.</span></h1>
+  <p class="sub">Four questions, timed, no feedback until the end. We're not grading you. We're measuring speed, accuracy, and whether your confidence matches reality.${S.acct.ext?' Your 1.5× extended time is applied.':''}</p>
+  <div class="card">
+    <div class="row sp" style="padding:4px 0"><span class="small">Questions</span><b class="num">4</b></div>
+    <div class="row sp" style="padding:4px 0"><span class="small">Typical time</span><b class="num">6:00</b></div>
+    <div class="row sp" style="padding:4px 0"><span class="small">Stakes</span><b>none</b></div>
+  </div>
+  <p class="foot">Guess honestly when you must. The confidence tags are part of the measurement. In the real product this is a 20-minute adaptive section.</p>
+  <div class="spacer"></div>
+  <button class="btn" data-a="startBase">Start the diagnostic</button>
+  <button class="btn quiet" data-a="baseSkip">I have a recent score report</button></div>`;
+}
+function baseScreen(){
+  const s=S.base,q=qs[s.i];
+  return `<div class="row sp"><span class="small mut">Diagnostic, Q${s.i+1} of ${qs.length}</span>
+    <span class="row" style="gap:10px"><b class="num" id="basetime" style="font-size:15px">${fmt(s.t)}</b><label class="small mut">speed <select data-a="speed">${[1,6,20].map(x=>`<option value="${x}" ${s.speed===x?'selected':''}>${x}×</option>`).join('')}</select></label></span></div>
+  <div class="bar" style="margin:10px 0 14px"><i style="width:${s.i/qs.length*100}%;background:var(--vio)"></i></div>
+  <div class="card"><div style="font-size:16.5px;line-height:1.5">${q.q}</div>
+    ${q.opts.map((o,i)=>`<button class="opt ${s.pick===i?'on':''}" data-a="bPick" data-v="${i}"><span class="bub">${'ABCD'[i]}</span><span>${o}</span></button>`).join('')}</div>
+  <div class="card"><h3 style="margin-bottom:9px">How sure are you?</h3>
+    <div class="conf">${[['guess','Guess'],['think','Think so'],['sure','Sure']].map(c=>`<button class="${s.conf===c[0]?'on':''}" data-a="bConf" data-v="${c[0]}">${c[1]}</button>`).join('')}</div>
+    <p class="foot">No feedback until the end. This is a measurement, not a lesson.</p></div>
+  <button class="btn" ${s.pick==null||!s.conf?'disabled':''} data-a="bNext">${s.i+1<qs.length?'Next':'Finish diagnostic'}</button>`;
+}
+function baseCalc(){
+  return `<div class="ob-step"><div class="spacer"></div>
+  <h1 class="disp" style="text-align:center">Reading your <span class="gradtx">four.</span></h1>
+  <div style="text-align:center" class="pulse"><p class="sub" style="line-height:2">timing, against ${COHORT_N} cohorts…<br>confidence calibration…<br>trap scan…</p></div>
+  <div class="spacer"></div></div>`;
+}
+function baseReveal(){
+  const r=S.base?S.base.log.filter(l=>l.right).length:2;
+  return `<div class="ob-step">
+  <p class="ob-head">Diagnostic complete</p>
+  <h1 class="disp">Your baseline:<br><span class="gradtx num" id="bscore" style="font-size:58px">${S.baseline-120}</span></h1>
+  <p class="sub">${r} of ${qs.length} right, read with timing and confidence, not just answers, against ${COHORT_N} students. Treat it as ±40 until your first full-length test.</p>
+  ${S.acct.retake?`<div class="alert info">You scored <b class="num">${S.acct.prevScore}</b> before. A short diagnostic reads lower-stakes than test day, so trust the trend, not either single number.</div>`:''}
+  <div class="card"><h3>What it saw</h3>
+    <div class="row sp" style="padding:5px 0"><span class="small">Linear equations</span><span class="tag ok">solid</span></div>
+    <div class="row sp" style="padding:5px 0"><span class="small">Systems of equations</span><span class="tag warn">slow but right</span></div>
+    <div class="row sp" style="padding:5px 0"><span class="small">Percent and ratios</span><span class="tag bad">sure-but-wrong</span></div>
+    <div class="row sp" style="padding:5px 0"><span class="small">Boundaries</span><span class="tag warn">mixed</span></div>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn" data-a="nav" data-v="minutes">Keep going</button></div>`;
+}
+function minutesScreen(){
+  return `<div class="ob-step">
+    <p class="ob-head">Setup: your time</p>
+    <h1 class="disp">Minutes a day,<br><span class="gradtx">honestly.</span></h1>
+    <p class="sub">Pick what you'll actually do. A plan you keep beats a plan you admire.</p>
+    <div class="card hero bignum-wrap">
+      <span class="big num" id="obmin">${S.minutes}</span><span class="mut"> min/day</span>
+      <input type="range" min="10" max="60" step="5" value="${S.minutes}" data-a="obMin" aria-label="Minutes per day">
+      <div class="row sp small mut"><span>10</span><span>60</span></div>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn" data-a="nav" data-v="goal">Next</button></div>`;
+}
+function goalScreen(){
+  return `<div class="ob-step">
+    <p class="ob-head">Setup: your goal</p>
+    <h1 class="disp">What score are<br>you <span class="gradtx">after?</span></h1>
+    <p class="sub">Your diagnostic put you at <b class="num">${S.baseline}</b>. Set the goal; we'll say whether it's realistic.</p>
+    <div class="card hero bignum-wrap">
+      <span class="big num" id="obgoal">${S.goal}</span>
+      <input type="range" min="1200" max="1550" step="10" value="${S.goal}" data-a="obGoal" aria-label="Goal score">
+      <div class="row sp small mut num"><span>1200</span><span>1550</span></div>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn" data-a="nav" data-v="verdict">See the honest answer</button></div>`;
+}
+function verdictScreen(){
+  const f=forecastFor(S.minutes), v=verdict(f);
+  const need=[15,20,25,30,35,40,45,50,55,60].find(m=>forecastFor(m).hi>=S.goal);
+  return `<div class="ob-step">
+    <p class="ob-head">The honest answer</p>
+    <h1 class="disp">Here's your <span class="gradtx">trajectory.</span></h1>
+    <p class="sub">${COHORT_N} students started near ${S.baseline} with your minutes and your runway. By test day they landed here:</p>
+    <div class="card hero">
+      <div class="row sp"><span class="mut small">Likely range, ${S.testDate}</span><span class="tag ${v.c}">${v.t}</span></div>
+      <div style="margin:4px 0 0"><span class="big num" id="rlo">${f.lo-120}</span><span class="big mut">–</span><span class="big num" id="rhi">${f.hi-120}</span></div>
+      ${trajSVG(true)}
+      <p class="foot">An estimate from real students, not a promise. It re-checks itself every week as your data lands.</p>
+    </div>
+    ${f.hi<S.goal ? `<div class="alert warn">${need
+        ? `<b>${S.goal} needs more time.</b> At about ${need} minutes a day the top of the cone reaches it. Or keep ${S.minutes} and aim for ${f.hi}.`
+        : `<b>${S.goal} isn't reachable by ${S.testDate}</b> at any daily amount we'd honestly plan. A later date, or ${f.hi}, would be real.`}</div>`
+      : `<div class="alert info"><b>Your goal is inside the cone.</b> The plan spends your ${S.minutes} minutes where they pay off most.</div>`}
+    <div class="spacer"></div>
+    <button class="btn" data-a="obDone">Build my plan</button>
+    <button class="btn quiet" data-a="nav" data-v="minutes">Change my answers</button></div>`;
+}
+function profile(){
+  const a=S.acct, nm=a.name||'Maya K.', init=nm.trim()[0].toUpperCase();
+  return `<div class="row sp"><h1 class="disp">Your <span class="gradtx">account.</span></h1><a href="#" class="small" data-a="goto" data-v="today">Done</a></div>
+  <div class="card hero" style="margin-top:8px"><div class="row" style="gap:13px">
+    <div class="avatar" style="width:52px;height:52px;font-size:22px;display:flex;align-items:center;justify-content:center">${init}</div>
+    <div style="flex:1"><h3>${nm}</h3><p class="small mut" style="margin:0">${a.email||'maya@demo.app'}, ${a.grade} grade</p></div>
+    <span class="tag vio">${a.who}</span></div></div>
+  <h2 class="disp">Plan</h2>
+  <div class="card">
+    <div class="row sp" style="padding:4px 0"><span class="small">Test date</span><b>${S.testDate}</b></div>
+    <div class="row sp" style="padding:4px 0"><span class="small">Daily minutes</span><b class="num">${S.minutes} min</b></div>
+    <div class="row sp" style="padding:4px 0"><span class="small">Goal score</span><b class="num">${S.goal}</b></div>
+    <div class="row sp" style="padding:4px 0"><span class="small">Baseline</span><b class="num">${S.baseline}</b></div>
+    <div class="row sp" style="padding:6px 0"><span class="small">Extended time, 1.5×</span><button class="toggle ${a.ext?'on':''}" data-a="ext" aria-label="Extended time"></button></div>
+    ${a.ext?'<p class="foot">Every target and walk-away clock scales by 1.5.</p>':''}
+    <button class="btn sec" style="margin-top:9px" data-a="redo">Adjust date, minutes, or goal</button>
+    <button class="btn quiet" data-a="redoDiag">Retake the diagnostic</button>
+  </div>
+  <h2 class="disp">Notifications</h2>
+  <div class="card">
+    ${[['morning','Morning session nudge'],['walkaway','Walk-away ring in sessions'],['wrapped','Weekly wrapped, Sunday 5 pm']].map(n=>`<div class="row sp" style="padding:6px 0"><span class="small">${n[1]}</span><button class="toggle ${S.notif[n[0]]?'on':''}" data-a="notifT" data-v="${n[0]}" aria-label="${n[1]}"></button></div>`).join('')}
+    <p class="foot">One nudge a day, at your sharpest hour. Never more.</p>
+  </div>
+  <h2 class="disp">Membership</h2>
+  <div class="card"><div class="row sp"><h3>Tempo Plus</h3><span class="tag ok">active</span></div>
+    <p class="foot" style="margin-top:3px">$19/month: tutor messages, the brief, and the full 13,000-question bank. Renews Dec 14.</p>
+    <button class="btn quiet" style="margin-top:9px" data-a="noop">Manage billing</button></div>
+  <h2 class="disp">Privacy and data</h2>
+  <div class="card">
+    <p class="small" style="margin:0 0 10px">Sharing with your parent lives in <a href="#" data-a="gotoFam">Family</a>. Your attempt data trains your plan. It is never sold.</p>
+    <button class="btn quiet" data-a="noop">Export my data</button>
+    <button class="btn quiet" style="color:var(--red);border-color:rgba(255,94,84,.4)" data-a="delAcct">Delete account and data</button>
+  </div>
+  <button class="btn sec" data-a="signout">Sign out</button>
+  <p class="foot" style="text-align:center">Prototype. Nothing here is stored.</p>`;
+}
+
+// ------------------------------------------------------------------
+// today: the whole system in one feed
+// ------------------------------------------------------------------
+function composeCard(){
+  const parts=compose(S.sessionMin);
+  return `<div class="small mut" style="margin-bottom:8px">Built for <b class="num" style="color:var(--ink)">${S.sessionMin} min</b>, expected <b style="color:var(--mint)">+${gainFor(S.sessionMin)} pts</b> toward the cone</div>
+  <div class="stack">${parts.map(p=>`<i style="width:${p.min/S.sessionMin*100}%;background:${p.s.col}"></i>`).join('')}</div>
+  ${parts.map(p=>`<div class="leg"><span class="sw" style="background:${p.s.col}"></span><span style="flex:1">${p.s.n}</span><span class="mut num">${p.nq} q, ${p.min} min</span></div>`).join('')}
+  <button class="btn" style="margin-top:9px" data-a="start">Start session</button>`;
+}
+function today(){
+  const f=forecastFor(S.minutes), v=verdict(f);
+  const anim=!S.drewTraj; S.drewTraj=true;
+  return `<h1 class="disp">Tonight moves<br>the <span class="gradtx">line.</span></h1>
+  <p class="sub">Everything below feeds one picture: where you land on ${S.testDate}.</p>
+  <div class="card hero">
+    <div class="row sp"><h3>Your trajectory</h3><span class="tag ${v.c}">${v.t}</span></div>
+    ${trajSVG(anim)}
+    <p class="foot">From ${COHORT_N} students like you. <a href="#" data-a="goto" data-v="plan">What would ${S.goal} take?</a></p>
+  </div>
+  ${!S.replanDismissed?`<div class="alert warn"><b>You missed Tuesday.</b> 14 minutes of Systems moved into Thursday and Friday; the cone holds.
+    <div class="row" style="gap:14px;margin-top:4px"><a href="#" data-a="dismissReplan">Got it</a><a href="#" data-a="goto" data-v="plan">See the change</a></div></div>`:''}
+  <h2 class="disp">I have&hellip;</h2>
+  <div class="chips" style="margin-bottom:8px">${[3,5,12,20,30].map(m=>`<button class="chip ${S.sessionMin===m?'on':''}" data-a="setMin" data-v="${m}">${m===3?'3 q':m+' min'}</button>`).join('')}</div>
+  <p class="foot" style="margin:0 0 12px">No time is still time. Three questions keeps the evidence chain alive.</p>
+  <div class="card" id="composeCard">${composeCard()}</div>
+  <div class="card"><div class="row sp"><h3>Tonight, 8:00 pm</h3><span class="tag warn">your coldest hour</span></div>
+    <p class="foot" style="margin-top:4px">Your 8pm accuracy runs 11% under your morning. Tomorrow 7:00 am is open.</p>
+    ${S.movedTonight?'<p class="small" style="color:var(--mint);margin:8px 0 0;font-weight:600">Moved to 7:00 am. Same minutes, better odds.</p>':'<button class="btn sec" style="margin-top:9px" data-a="moveTonight">Move it to 7:00 am</button>'}</div>
+  <div class="card"><div class="row sp"><h3>Retests due</h3><span class="tag bad">2 sure-but-wrong</span></div>
+    <p class="foot">Questions you were confident about and missed. They come back if not retested within days.</p>
+    <button class="btn sec" style="margin-top:9px" data-a="gotoRetests">Run them, 4 min</button></div>
+  <div class="card"><div class="row sp"><h3>Thursday, tutor session</h3><span class="tag vio">brief ready</span></div>
+    <p class="foot">Alex gets one page on your week so the hour starts at minute zero.</p>
+    <button class="btn sec" style="margin-top:9px" data-a="gotoTutor">Read the brief</button></div>
+  <div class="card hero"><div class="row sp"><h3>Your week, wrapped</h3><span class="tag vio">10 seconds</span></div>
+    <p class="foot" style="margin-top:4px">Three frames: what you kept, what you locked, where the line moved.</p>
+    <button class="btn" style="margin-top:10px" data-a="recapOpen">Play it</button></div>
+  <h2 class="disp">Tomorrow, 6:55 am</h2>
+  <div class="card" style="background:rgba(255,255,255,.06)">
+    <div class="row" style="gap:11px;align-items:flex-start">
+      <div style="width:34px;height:34px;border-radius:9px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none">T</div>
+      <div style="flex:1"><b style="font-size:13.5px">Tempo</b><span class="small mut"> in 5 min</span>
+        <p class="small" style="margin:2px 0 0">Your sharpest 10 minutes start at 7:00. Systems ×3 is staged, and the line is watching.</p></div>
+    </div>
+    <p class="foot">Tomorrow's nudge, exactly once, if you allow notifications.</p></div>`;
+}
+
+// ------------------------------------------------------------------
+// plan
+// ------------------------------------------------------------------
+function plan(){
+  const seg=`<div class="seg">${['forecast','planner','dates'].map(k=>`<button class="${S.sub.plan===k?'on':''}" data-a="sub" data-k="plan" data-v="${k}">${{forecast:'Forecast',planner:'Your minutes',dates:'Test dates'}[k]}</button>`).join('')}</div>`;
+  if(S.sub.plan==='forecast'){
+    const f=forecastFor(S.minutes), v=verdict(f);
+    const need=[15,20,25,30,35,40,45,50,55,60].find(m=>forecastFor(m).hi>=S.goal);
+    return `<h1 class="disp">The honest <span class="gradtx">verdict.</span></h1>
+    <p class="sub">Baseline <span class="num">${S.baseline}</span>, goal <span class="num">${S.goal}</span>, test ${S.testDate}</p>${seg}
+    <div class="card hero">
+      <div class="row sp"><span class="mut small">Likely range</span><span class="tag ${v.c}" id="pverd">${v.t}</span></div>
+      <div><span class="big num" id="plo">${f.lo}</span><span class="big mut">–</span><span class="big num" id="phi">${f.hi}</span></div>
+      <div id="ptraj">${trajSVG(false)}</div>
+      <hr class="rule">
+      <div class="row sp"><span class="small mut">If your daily minutes were&hellip;</span><b class="num" id="pmin">${S.minutes} min</b></div>
+      <input type="range" min="10" max="60" step="5" value="${S.minutes}" data-a="planMin" aria-label="Daily minutes">
+      <p class="foot" id="pneed">${need?`At about ${need} minutes a day, the top of the cone reaches ${S.goal}.`:`Even at 60 minutes a day, ${S.goal} is out of range by ${S.testDate}. Consider May 2, or a goal of ${f.hi}.`}</p>
+      <p class="foot"><a href="#" data-a="redo">Adjust plan</a> | <a href="#" data-a="redoDiag">Retake the diagnostic</a></p>
+    </div>
+    <div class="card"><h3>This week</h3>
+      <p class="foot" style="margin:2px 0 8px">Two short blocks beat one long one for you. Accuracy runs ~9% higher in your first 15 minutes.</p>
+      <table><tr><th>Day</th><th>Morning</th><th>Evening</th></tr>
+      <tr><td>Mon</td><td class="num">10</td><td class="num">20</td></tr>
+      <tr><td>Tue</td><td class="num">10</td><td class="mut"><s class="num">20</s> missed</td></tr>
+      <tr><td>Wed</td><td class="num">10</td><td class="num">20</td></tr>
+      <tr><td>Thu</td><td class="num">10</td><td class="num">27</td></tr>
+      <tr><td>Fri</td><td class="num">10</td><td class="num">27</td></tr>
+      <tr><td>Sat</td><td>—</td><td class="num">45</td></tr></table></div>
+    <div class="card"><div class="row sp"><h3>Why trust the cone?</h3><span class="tag ok">track record</span></div>
+      <div class="stack" style="margin-top:10px;height:18px"><i style="width:10%;background:var(--amb)"></i><i style="width:81%;background:var(--mint)"></i><i style="width:9%;background:var(--vio)"></i></div>
+      <div class="row sp small mut" style="margin-top:5px"><span>10% under</span><span>81% inside</span><span>9% over</span></div>
+      <p class="foot">Last cycle's students against their own cones. When we miss, we show it. A forecast is only useful if it's allowed to be wrong.</p></div>
+    <div class="card"><div class="row sp"><h3>What ${S.goal} buys</h3><span class="tag warn">illustrative</span></div>
+      ${[['Univ. of Michigan','1350–1530','reach → match'],['Univ. of Wisconsin','1320–1480','match'],['Michigan State','1120–1320','merit likely']].map(c=>`<div class="row sp" style="padding:7px 0;border-bottom:1px solid var(--line2)"><span class="small" style="flex:1">${c[0]}</span><span class="small num mut">${c[1]}</span><span class="tag" style="font-size:10.5px">${c[2]}</span></div>`).join('')}
+      <p class="foot">Middle-50% ranges, illustrative numbers. The goal isn't a score. It's what the score opens.</p></div>`;
+  }
+  if(S.sub.plan==='planner'){
+    const parts=compose(S.minutes), used=parts.reduce((a,p)=>a+p.min,0);
+    return `<h1 class="disp">Minutes are<br>the <span class="gradtx">budget.</span></h1>
+    <p class="sub">Each skill pays a different return per minute, estimated from how past students improved. We spend yours top-down.</p>${seg}
+    <div class="card hero">
+      <h3>Today's ${S.minutes} minutes</h3>
+      <div class="stack" style="margin-top:9px">${parts.map(p=>`<i style="width:${p.min/S.minutes*100}%;background:${p.s.col}"></i>`).join('')}<i style="width:${(S.minutes-used)/S.minutes*100}%;background:var(--s2)"></i></div>
+      ${parts.map(p=>`<div class="leg"><span class="sw" style="background:${p.s.col}"></span><span style="flex:1">${p.s.n}</span><span class="mut num">${p.min} min</span></div>`).join('')}
+      <div class="leg"><span class="sw" style="background:var(--s2)"></span><span style="flex:1">Warm-up and retests</span><span class="mut num">${S.minutes-used} min</span></div>
+    </div>
+    <h2 class="disp">Return per skill</h2>
+    ${[...skills].sort((a,b)=>b.ppm-a.ppm).map(s=>`<div class="card">
+      <div class="row sp"><div class="row" style="gap:8px"><span class="sw" style="width:12px;height:12px;border-radius:4px;background:${s.col}"></span><h3>${s.n}</h3></div>
+        <span class="tag ${s.plateau?'bad':s.ppm>2.5?'ok':''}">${s.plateau?'paused':'+'+s.ppm.toFixed(1)+' pts / 10 min'}</span></div>
+      <div class="bar" style="margin-top:8px"><i style="width:${s.ppm/3.5*100}%;background:${s.plateau?'var(--red)':s.col}"></i></div>
+      ${s.plateau?`<div class="alert bad" style="margin:10px 0 0"><b>Plateau.</b> 90 minutes on Quadratics, no accuracy change, where past students gained ~30 points. Paused. Try one tutor session or a different explanation before more reps.</div>`:''}
+    </div>`).join('')}`;
+  }
+  const fNow=forecastFor(S.minutes);
+  const dates=[
+    {d:'Dec 6', days:23, lo:1150, hi:1230, note:'Too soon. You would bank a score, but below your March range.'},
+    {d:'Mar 14', days:120, lo:fNow.lo, hi:fNow.hi, note:'The plan you are on. Best balance of runway and momentum.', pick:true},
+    {d:'May 2', days:169, lo:1250, hi:1340, note:'A higher range, but it collides with AP exams in your calendar.'}
+  ];
+  return `<h1 class="disp">The date is a <span class="gradtx">decision.</span></h1>
+  <p class="sub">Not a deadline. Compare what each one buys you.</p>${seg}
+  ${dates.map(o=>`<div class="card ${o.pick?'hero':''}">
+    <div class="row sp"><h3>${o.d}</h3>${o.pick?'<span class="tag ok">your date</span>':`<span class="small mut num">${o.days} days</span>`}</div>
+    <div style="margin:2px 0"><span class="big num" style="font-size:27px">${o.lo}</span><span class="mut">–</span><span class="big num" style="font-size:27px">${o.hi}</span></div>
+    <p class="foot">${o.note}</p></div>`).join('')}
+  <div class="card"><h3>Retake math</h3><p class="foot">Students in your range who took March and August scored about 40 points higher the second time (n=118), and nearly every college superscores. One test is a data point; two is a strategy.</p></div>
+  <div class="card"><div class="row sp"><h3>Dress rehearsals</h3><span class="tag vio">2 scheduled</span></div>
+    <p class="foot" style="margin-top:4px">Full-length and timed, Saturday mornings: Feb 28 and Mar 7. The cone takes its final calibration from these two.</p></div>
+  <div class="card"><div class="row sp"><h3>Test-week taper</h3><span class="tag ok">automatic</span></div>
+    <p class="foot" style="margin-top:4px">After Mar 9 the plan flips: no new content, retests and traps only, nothing after 8 pm, a wind-down nudge at 10. You don't cram a race you trained for.</p></div>`;
+}
+
+// ------------------------------------------------------------------
+// practice
+// ------------------------------------------------------------------
+function practice(){
+  if(!S.sess) return `<h1 class="disp">Shaped to<br>your <span class="gradtx">clock.</span></h1>
+  <p class="sub">Sessions fit the minutes you have, not the other way around.</p>
+  <div class="card hero" style="text-align:center;padding:22px 16px">
+    <h3>Your ${S.sessionMin}-minute session is staged</h3>
+    <p class="foot" style="margin:4px 0 12px">${compose(S.sessionMin).map(p=>p.s.n).join(', ')}</p>
+    <button class="btn" data-a="start">Start session</button>
+    <p class="foot" style="margin-top:10px">213 students are on Tempo right now, 14 inside Systems of equations.</p>
+  </div>
+  <div class="card"><div class="row sp"><h3>Module-1 sprint</h3><span class="tag warn">heuristic</span></div>
+    <p class="foot">The digital SAT adapts after Module 1, so early accuracy decides which second module you see. This drill leans on that pattern; it's our read of the data, not an official rule.</p>
+    <button class="btn sec" style="margin-top:9px" data-a="start">Run a sprint</button></div>
+  <div class="card"><h3>When you're sharpest</h3>
+    <p class="foot" style="margin:2px 0 10px">Accuracy by hour, from your own attempts. Mornings run ~9% hotter than 8pm.</p>
+    <div class="row" style="gap:5px;align-items:flex-end">${[['6a',.9],['8a',.82],['3p',.66],['5p',.72],['8p',.48],['10p',.4]].map(h=>
+      `<div style="flex:1;text-align:center"><div style="height:52px;display:flex;align-items:flex-end"><div style="width:100%;height:${h[1]*100}%;background:${h[1]>.75?'var(--mint)':h[1]>.55?'var(--vio)':'var(--s2)'};border-radius:5px 5px 2px 2px"></div></div><span class="small mut num">${h[0]}</span></div>`).join('')}</div></div>`;
+  const s=S.sess;
+  if(s.done) return summary();
+  const q=qs[s.i], t=s.t, phase=s.phase;
+  let h=`<div class="row sp"><span class="small mut">Q${s.i+1} of ${qs.length}: ${q.skill}, ${q.diff.toLowerCase()}</span>
+    <span class="row" style="gap:10px"><label class="small mut">speed <select data-a="speed">${[1,6,20].map(x=>`<option value="${x}" ${s.speed===x?'selected':''}>${x}×</option>`).join('')}</select></label><a href="#" class="small" data-a="end">End</a></span></div>
+  <div id="clockwrap" class="${phase===2?'p2':phase===1?'p1':''}">${clockSVG(t,q.bail,phase)}
+    <div class="clock-meta"><span>target <b class="num">${fmt(q.target)}</b></span><span>walk away <b class="num" style="color:var(--red)">${fmt(q.bail)}</b></span><span>banked <b class="num" style="color:var(--mint)">+${s.banked.toFixed(1)}</b></span></div>
+  </div>`;
+  if(phase===2 && !s.fb) h+=`<div class="alert bad"><b>This is your walk-away point.</b> Past ${fmt(q.bail)} on ${q.skill.toLowerCase()} at this level, you've been right 11% of the time. More time here costs easier points elsewhere.
+    <button class="btn quiet" style="margin-top:9px" data-a="skip">Mark it and move on</button></div>`;
+  h+=`<div class="card"><div style="font-size:16.5px;line-height:1.5">${q.q}</div>
+    ${q.opts.map((o,i)=>{let c='opt';if(s.fb){if(i===q.ans)c+=' right';else if(i===s.pick)c+=' wrong';}else if(i===s.pick)c+=' on';
+      return `<button class="${c}" data-a="pick" data-v="${i}"><span class="bub">${'ABCD'[i]}</span><span>${o}</span></button>`}).join('')}</div>`;
+  if(!s.fb){
+    h+=`<div class="card"><h3 style="margin-bottom:9px">How sure are you?</h3>
+      <div class="conf">${[['guess','Guess'],['think','Think so'],['sure','Sure']].map(c=>`<button class="${s.conf===c[0]?'on':''}" data-a="conf" data-v="${c[0]}">${c[1]}</button>`).join('')}</div>
+      <p class="foot">One tap. It decides what we retest, and when.</p></div>
+    <button class="btn" ${s.pick==null||!s.conf?'disabled':''} data-a="submit">Check answer</button>`;
+  } else {
+    const right=s.pick===q.ans, fast=s.t<=q.target, conf=(s.conf==='sure'||s.conf==='think');
+    const all=right&&fast&&conf;
+    h+=`<div class="alert ${right?'info':'bad'}"><b>${right?'Correct.':'Not this time.'}</b> <span class="num">${fmt(s.t)}</span> against a <span class="num">${fmt(q.target)}</span> target; you said "${s.conf==='think'?'think so':s.conf}."
+      ${!right&&s.conf==='sure'?'<br>A sure-but-wrong, the most fixable kind of miss. It jumps the retest queue, three days out.':''}</div>
+    ${!right?`<div class="card"><h3 style="margin-bottom:9px">What happened?</h3>
+      <div class="chips">${['Misread it','Concept gap','Arithmetic slip','Clock pressure'].map(x=>`<button class="chip ${s.autopsy===x?'on':''}" data-a="autopsy" data-v="${x}">${x}</button>`).join('')}</div>
+      <p class="foot">${s.autopsy?'Logged. Your trap profile just got sharper.':'One tap. This is how your trap profile learns.'}</p></div>`:''}
+    <div class="card"><h3 style="margin-bottom:9px">Triple lock: ${q.skill.toLowerCase()}</h3>
+      <div class="locks" id="lockrow">
+        <div class="lockb ${right?'on pop':''}"><span class="num">${right?'✓':'–'}</span>Right</div>
+        <div class="lockb ${right&&fast?'on pop':''}"><span class="num">${right&&fast?'✓':'–'}</span>On time</div>
+        <div class="lockb ${right&&conf?'on pop':''}"><span class="num">${right&&conf?'✓':'–'}</span>Confident</div>
+      </div>
+      <p class="foot">${all?'All three. Now it has to hold on a twin question, another day.':'Locks only count when they hold on twin questions, on two different days.'}</p></div>
+    <div class="card"><h3>Why</h3><p style="margin:4px 0 0;font-size:14px;line-height:1.55">${q.why}</p>
+      ${!right?`<p style="margin:10px 0 0"><span class="tag bad">your trap: ${q.trap}</span></p>`:''}</div>
+    <button class="btn" data-a="next">${s.i+1<qs.length?'Next question':'Finish session'}</button>
+    <button class="btn sec" data-a="ask">Ask a tutor about this one</button>`;
+  }
+  return h;
+}
+function summary(){
+  const s=S.sess, total=s.log.reduce((a,l)=>a+l.t,0), right=s.log.filter(l=>l.right).length;
+  const f=forecastFor(S.minutes), tight=right>=2?3:0;
+  return `<h1 class="disp">The line <span class="gradtx">moved.</span></h1>
+  <p class="sub">${s.log.length} questions, <span class="num">${fmt(total)}</span>, ${right} right, <span class="num" style="color:var(--mint)">+${s.banked.toFixed(1)}</span> banked</p>
+  <div class="card hero">
+    <h3>What this session changed</h3>
+    <div class="row" style="gap:14px;margin:8px 0 2px">
+      <div><p class="small mut" style="margin:0 0 2px">before</p><span class="num" style="font-size:20px;color:var(--mut)">${f.lo-tight}–${f.hi+tight}</span></div>
+      <span style="color:var(--mut)">→</span>
+      <div><p class="small mut" style="margin:0 0 2px">now</p><span class="num" style="font-size:20px;color:var(--mint)">${f.lo}–${f.hi}</span></div>
+    </div>
+    <p class="foot">${tight?`The cone tightened by ${tight*2} points. Two skills gave the model cleaner evidence tonight.`:'Rough night. The cone holds; the retest queue picked up what it needs.'}</p>
+  </div>
+  <div class="card">
+    <h3>The walk-away report</h3>
+    <div style="margin:6px 0"><span class="big num" style="font-size:32px;color:${s.waste>0?'var(--red)':'var(--mint)'}">${fmt(s.waste)}</span></div>
+    <p class="foot">${s.waste>0?'spent past your walk-away point on questions you missed anyway. Four-week total: 41 minutes, about 28 easier questions you never got to.':'spent past a walk-away point tonight. That discipline is where scores come from.'}</p>
+  </div>
+  <div class="card"><h3>This session</h3>
+    <table><tr><th>Skill</th><th>Time</th><th>Result</th><th>Said</th></tr>
+    ${s.log.map(l=>`<tr><td>${l.skill.replace(' of equations','')}</td><td class="num">${fmt(l.t)}</td><td style="color:${l.right?'var(--mint)':'var(--red)'}">${l.right?'right':'missed'}</td><td class="mut">${l.conf==='think'?'think so':l.conf}</td></tr>`).join('')}</table></div>
+  <button class="btn" data-a="finish">Back to today</button>`;
+}
+
+// ------------------------------------------------------------------
+// proof
+// ------------------------------------------------------------------
+function proof(){
+  const k=S.sub.proof;
+  const seg=`<div class="seg">${['mastery','retests','traps'].map(x=>`<button class="${k===x?'on':''}" data-a="sub" data-k="proof" data-v="${x}">${{mastery:'Mastery',retests:'Retests',traps:'My traps'}[x]}</button>`).join('')}</div>`;
+  if(k==='mastery') return `<h1 class="disp">Proof it <span class="gradtx">stuck.</span></h1>
+    <p class="sub">Mastered means right, on time, and confident, on twin questions, two different days. Right once doesn't count.</p>${seg}
+    <div class="card">
+      <div class="sheet-row" style="color:var(--mut);font-size:11.5px;border-bottom-color:var(--line)"><span class="nm"></span><span style="width:24px;text-align:center">R</span><span style="width:24px;text-align:center">T</span><span style="width:24px;text-align:center">C</span><span style="width:60px"></span></div>
+      ${skills.map(s=>{const n=s.mast.filter(Boolean).length;
+        return `<div class="sheet-row ${n===3?'locked':''}"><span class="nm">${s.n}</span>
+        ${s.mast.map(m=>`<span class="pip ${m?'on':''}">✓</span>`).join('')}
+        <span style="width:60px;text-align:right">${n===3?'<span class="tag ok">locked</span>':`<span class="small mut num">${n}/3</span>`}</span></div>`}).join('')}
+      <p class="foot">Every locked row tightens the cone on your trajectory.</p>
+    </div>`;
+  if(k==='retests') return `<h1 class="disp">The retest <span class="gradtx">queue.</span></h1>
+    <p class="sub">Sure-but-wrong first: confident errors are the easiest to fix now, and the likeliest to come back if you wait.</p>${seg}
+    ${retests.map(r=>`<div class="card"><div class="row sp"><h3 style="font-size:14.5px">${r.n}</h3><span class="tag ${r.tag==='sure-but-wrong'?'bad':'warn'}">${r.tag}</span></div>
+      <p class="foot">${r.why}. Due ${r.due}.</p></div>`).join('')}
+    <button class="btn" data-a="start">Run today's two retests, 4 min</button>`;
+  return `<h1 class="disp">Your <span class="gradtx">traps.</span></h1>
+    <p class="sub">Patterns in your 312 logged misses: the specific ways you get things wrong.</p>${seg}
+    ${skills.filter(s=>s.trap).map((s,i)=>`<div class="card">
+      <div class="row sp"><h3 style="font-size:14.5px">${s.trap}</h3><span class="tag bad">${[9,7,6,5,4][i]} misses</span></div>
+      <p class="foot" style="margin-top:2px">${s.n}</p>
+      <hr class="rule"><p class="small" style="margin:0"><b style="color:var(--amb)">The tell:</b> ${[
+        'Underline what the question actually asks for before you solve.',
+        'Write the base number next to every percent before computing.',
+        'Read each clause alone; if both stand on their own, you need more than a comma.',
+        'If a choice says always or never, make it prove itself.',
+        'Re-check the sign in the middle step, every time.'][i]}</p></div>`).join('')}`;
+}
+
+// ------------------------------------------------------------------
+// people
+// ------------------------------------------------------------------
+function people(){
+  const k=S.sub.people;
+  const seg=`<div class="seg">${['family','tutor','ask'].map(x=>`<button class="${k===x?'on':''}" data-a="sub" data-k="people" data-v="${x}">${{family:'Family',tutor:'Tutor brief',ask:'Ask a tutor'}[x]}</button>`).join('')}</div>`;
+  if(k==='family'){
+    const f=forecastFor(S.minutes), f45=forecastFor(45);
+    return `<h1 class="disp">Progress, not <span class="gradtx">surveillance.</span></h1>
+    <p class="sub">Your parent sees what you choose, and you decide what counts as progress.</p>${seg}
+    <div class="card">
+      <div class="row sp"><div><h3>Share with a parent</h3><span class="small mut">You hold the switch</span></div>
+        <button class="toggle ${S.share?'on':''}" data-a="share" aria-label="Share with a parent"></button></div>
+      ${S.share?`<hr class="rule">${[['adherence','Study days and minutes'],['forecast','The forecast range'],['errors','Question-level mistakes']].map(x=>
+        `<div class="row sp" style="padding:5px 0"><span class="small">${x[1]}</span><button class="toggle ${S.sharedFields[x[0]]?'on':''}" data-a="field" data-v="${x[0]}" aria-label="${x[1]}"></button></div>`).join('')}`:''}
+    </div>
+    <h2 class="disp">What they see</h2>
+    ${S.share?`<div class="card" style="border-style:dashed;border-color:var(--mut)">
+      <p class="small mut" style="margin:0 0 8px">Parent view: Maya</p>
+      ${S.sharedFields.adherence?`<div class="row sp"><span>Studied 4 of 5 days this week</span><span class="tag ok">kept the plan</span></div>
+        <div class="bar" style="margin:8px 0 12px"><i style="width:80%"></i></div>`:''}
+      ${S.sharedFields.forecast?`<p class="small mut" style="margin:0">Realistic range</p>
+        <div><span class="big num" style="font-size:27px">${f.lo}</span><span class="mut">–</span><span class="big num" style="font-size:27px">${f.hi}</span></div>
+        <p class="foot">Goal is ${S.goal}. At 45 minutes a day this rises to about ${f45.lo}–${f45.hi}. An estimate, not a promise.</p>`:''}
+      ${S.sharedFields.errors?'':'<p class="foot">Question-level detail stays private to Maya.</p>'}
+      <hr class="rule"><p class="small" style="margin:0"><b style="color:var(--amb)">One useful thing to say:</b> "Want me to protect Saturday morning for your long session?"</p>
+    </div>`:'<p class="small mut">Sharing is off. Your parent sees nothing at all.</p>'}`;
+  }
+  if(k==='tutor') return `<h1 class="disp">The tutor <span class="gradtx">brief.</span></h1>
+  <p class="sub">One page before every session, so the hour starts at minute zero.</p>${seg}
+  <div class="card hero">
+    <div class="row sp"><h3>Maya K.</h3><span class="small mut">Thursday 4:00 pm</span></div>
+    <p class="foot" style="margin-top:0">Baseline <span class="num">1090</span>, tracking <span class="num">1210–1290</span>, goal <span class="num">1400</span></p>
+    <hr class="rule"><h3 style="font-size:14px;color:var(--mint)">Working</h3>
+    <p class="small" style="margin:3px 0 0">Linear equations fully locked. Boundaries accuracy 71% to 84% in three weeks.</p>
+    <hr class="rule"><h3 style="font-size:14px;color:var(--amb)">Stuck</h3>
+    <p class="small" style="margin:3px 0 0">Systems: right 62% of the time but 40 seconds over target. A setup-speed problem, not a concept problem. Quadratics paused after a 90-minute plateau.</p>
+    <hr class="rule"><h3 style="font-size:14px;color:var(--red)">Habits worth naming</h3>
+    <p class="small" style="margin:3px 0 0">41 minutes last month past walk-away points. Six sure-but-wrong percent questions. She trusts a method that's subtly wrong.</p>
+    <hr class="rule"><h3 style="font-size:14px;color:#B3A8FF">Suggested hour</h3>
+    <p class="small" style="margin:3px 0 0">1. Substitution setup, timed. 2. Percent-of versus percent-change, side by side. 3. Reset quadratics with a different approach than the app's.</p>
+    <button class="btn sec" style="margin-top:13px" data-a="noop">Send to tutor</button>
+  </div>`;
+  return `<h1 class="disp">Ask a <span class="gradtx">human.</span></h1>
+  <p class="sub">A tutor answers, and your attempt rides along, so no "so what were you working on?"</p>${seg}
+  <div class="card">
+    ${S.chat.map(m=>`<div class="msg ${m.w==='me'?'me':'t'}">${m.t}</div>`).join('')}
+    ${S.attached?`<div class="attach"><span aria-hidden="true">&#128206;</span><span>Attached: Systems of equations, <b class="num">2:40</b>, marked "sure", answered B</span></div>`:''}
+    <textarea id="draft" rows="2" placeholder="Ask about this question&hellip;">${S.chatDraft}</textarea>
+    <button class="btn" style="margin-top:9px" data-a="send">Send</button>
+    <p class="foot">Replies usually land within four hours.</p>
+  </div>`;
+}
+
+// ------------------------------------------------------------------
+// weekly recap
+// ------------------------------------------------------------------
+function recapView(){
+  const i=S.recap.slide;
+  const slides=[
+    `<p class="k">This week you kept</p><div class="v disp"><span class="num">112</span><span style="font-size:22px;color:rgba(242,244,253,.6)"> / 150 min</span></div>
+     <p class="k" style="margin-top:14px">4 of 5 days. Tuesday happened, and the plan absorbed it.</p>`,
+    `<p class="k">Boundaries leveled up</p><div class="v disp">2 locks<br>earned</div>
+     <p class="k" style="margin-top:14px">One to go. Sharpest moment: Tuesday 7:04 am, 91% accuracy.</p>`,
+    `<p class="k">And the line moved</p><div class="v disp num" style="font-size:38px"><s style="color:rgba(242,244,253,.5)">1198–1336</s><br><span style="color:var(--mint)">1207–1327</span></div>
+     <p class="k" style="margin-top:14px">18 points tighter. That's what a week of evidence does.</p>`
+  ];
+  return `<div class="story s${i}" data-a="recapNext" role="button" aria-label="Next frame">
+    <div class="sbars">${[0,1,2].map(x=>`<i class="${x<=i?'done':''}"></i>`).join('')}</div>
+    <button class="x" data-a="recapClose" aria-label="Close">×</button>
+    <div class="spacer"></div>${slides[i]}<div class="spacer"></div>
+    ${i===2?`<button class="btn" data-a="shareRecap">Share the card</button><button class="btn quiet" data-a="recapClose">Done</button>`
+          :`<p class="k" style="text-align:center;margin:0">tap to continue</p>`}
+  </div>`;
+}
+
+// ------------------------------------------------------------------
+// engine
+// ------------------------------------------------------------------
+const tabs=[['today','Today'],['plan','Plan'],['practice','Practice'],['proof','Proof'],['people','People']];
+function missionBar(){
+  const week=['hit','miss','hit','hit','todaybar','', ''];
+  return `<div class="dleft"><b class="num">${S.daysLeft}</b><span>days left</span></div>
+  <div class="rhythm" role="img" aria-label="This week: four days kept, Tuesday missed">${week.map(c=>`<i class="${c}"></i>`).join('')}</div>
+  <div class="row" style="gap:10px"><div class="mins"><b class="num">${S.minutes} min</b><br>today's plan</div>
+  <button class="avatar" data-a="goto" data-v="profile" aria-label="Your account">${(S.acct.name||'M').trim()[0].toUpperCase()}</button></div>`;
+}
+function render(keepScroll){
+  const sc=$('#scroll'), y=sc.scrollTop, mb=$('#mission');
+  if(S.screen!=='app'){
+    mb.hidden=true; $('#tabs').style.display='none';
+    const flow={welcome,auth,about,parent,date:dateScreen,baseIntro,base:baseScreen,baseCalc,baseReveal,minutes:minutesScreen,goal:goalScreen,verdict:verdictScreen};
+    sc.innerHTML=(flow[S.screen]||welcome)();
+    if(!keepScroll) sc.scrollTop=0;
+    if(S.screen==='verdict' && !S.revealed){S.revealed=true;const f=forecastFor(S.minutes);countTo($('#rlo'),f.lo);countTo($('#rhi'),f.hi);}
+    if(S.screen==='baseCalc' && !S.calcT){S.calcT=true;setTimeout(()=>{const r=S.base?S.base.log.filter(l=>l.right).length:2;S.baseline=1030+r*30;S.calcT=false;S.bRevealed=false;S.screen='baseReveal';render();},1700);}
+    if(S.screen==='baseReveal' && !S.bRevealed){S.bRevealed=true;countTo($('#bscore'),S.baseline);}
+    return;
+  }
+  if(S.recap.open){
+    mb.hidden=true; $('#tabs').style.display='none';
+    sc.innerHTML=recapView(); sc.scrollTop=0; return;
+  }
+  mb.hidden=false;
+  mb.innerHTML=missionBar();
+  $('#tabs').style.display='flex';
+  sc.innerHTML={today,plan,practice,proof,people,profile}[S.tab]();
+  $('#tabs').innerHTML=tabs.map(t=>`<button class="${S.tab===t[0]?'on':''}" data-a="goto" data-v="${t[0]}" aria-label="${t[1]}">${icons[t[0]]}${t[1]}<span class="dot"></span></button>`).join('');
+  sc.scrollTop = keepScroll ? y : 0;
+}
+
+let braf=null, bLast=0;
+function baseLoop(ts){
+  const s=S.base;
+  if(!s||S.screen!=='base'){braf=null;return}
+  const dt=Math.min(0.2,(ts-bLast)/1000); bLast=ts;
+  s.elapsed+=dt*s.speed;
+  const t=Math.floor(s.elapsed);
+  if(t!==s.t){s.t=t;const el=$('#basetime');if(el)el.textContent=fmt(t);}
+  braf=requestAnimationFrame(baseLoop);
+}
+function startBase(){
+  S.base={i:0,t:0,elapsed:0,pick:null,conf:null,speed:6,log:[]};
+  S.screen='base';
+  if(braf)cancelAnimationFrame(braf);
+  bLast=performance.now(); braf=requestAnimationFrame(baseLoop);
+  render();
+}
+
+let raf=null, lastTs=0;
+function loop(ts){
+  const s=S.sess;
+  if(!s||s.done){raf=null;return}
+  const dt=Math.min(0.2,(ts-lastTs)/1000); lastTs=ts;
+  if(!s.fb){
+    s.elapsed+=dt*s.speed;
+    const t=Math.floor(s.elapsed), q=qs[s.i];
+    const phase=t>=q.bail?2:t>q.target?1:0;
+    if(phase!==s.phase){s.phase=phase;s.t=t;render(true);}
+    else if(t!==s.t){s.t=t;const el=$('#clocktxt');if(el)el.textContent=fmt(t);}
+    const hand=$('#hand'), arc=$('#arc');
+    if(hand){hand.setAttribute('transform',`rotate(${(s.elapsed%60)/60*360} 108 108)`)}
+    if(arc){const C=2*Math.PI*84;arc.setAttribute('stroke-dashoffset',C*(1-Math.min(s.elapsed/q.bail,1)))}
+  } else lastTs=ts;
+  raf=requestAnimationFrame(loop);
+}
+function startSession(){
+  S.sess={i:0,t:0,elapsed:0,phase:0,pick:null,conf:null,fb:false,speed:6,log:[],waste:0,banked:0,autopsy:null,done:false};
+  S.tab='practice'; S.screen='app';
+  if(raf)cancelAnimationFrame(raf);
+  lastTs=performance.now(); raf=requestAnimationFrame(loop);
+  render();
+}
+function nextQ(){
+  const s=S.sess;
+  if(s.i+1>=qs.length){s.done=true;}
+  else{s.i++;s.t=0;s.elapsed=0;s.phase=0;s.pick=null;s.conf=null;s.fb=false;s.autopsy=null;lastTs=performance.now();}
+  render();
+}
+function burst(){
+  const row=$('#lockrow'); if(!row||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cols=['#8B7BFF','#FF6B5E','#3BDFA8','#FFB341'];
+  for(let i=0;i<14;i++){
+    const p=document.createElement('span'); p.className='pbit';
+    const a=Math.random()*Math.PI*2, d=40+Math.random()*55;
+    p.style.setProperty('--dx',Math.cos(a)*d+'px'); p.style.setProperty('--dy',Math.sin(a)*d+'px');
+    p.style.background=cols[i%4];
+    row.appendChild(p); setTimeout(()=>p.remove(),750);
+  }
+}
+
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]'); if(!el)return;
+  const a=el.dataset.a, v=el.dataset.v;
+  if(el.tagName==='A')e.preventDefault();
+  if(a==='obDate'){S.testDate=v;S.daysLeft=parseInt(el.dataset.d);}
+  else if(a==='nav'){S.screen=v;if(v==='verdict')S.revealed=false;}
+  else if(a==='demoIn'){S.acct.name=S.acct.name||'Maya K.';S.acct.email=S.acct.email||'maya@demo.app';S.baseline=1090;S.screen='app';S.tab='today';S.drewTraj=false;}
+  else if(a==='authSso'){S.acct.name=S.acct.name||'Maya K.';S.acct.email=S.acct.email||'maya@demo.app';S.screen='about';}
+  else if(a==='who'){S.acct.who=v;}
+  else if(a==='grade'){S.acct.grade=v;}
+  else if(a==='retake'){S.acct.retake=v==='1';}
+  else if(a==='ext'){S.acct.ext=!S.acct.ext;}
+  else if(a==='aboutNext'){S.screen=S.acct.who==='parent'?'parent':'date';}
+  else if(a==='invite'){el.textContent='Invite sent (demo)';el.disabled=true;return;}
+  else if(a==='asStudent'){S.acct.who='student';S.screen='date';}
+  else if(a==='startBase'){startBase();return;}
+  else if(a==='baseSkip'){S.baseline=1090;S.screen='minutes';}
+  else if(a==='bPick'){S.base.pick=+v;}
+  else if(a==='bConf'){S.base.conf=v;}
+  else if(a==='bNext'){
+    const s=S.base,q=qs[s.i];
+    if(s.pick==null||!s.conf)return;
+    s.log.push({right:s.pick===q.ans,t:s.t,conf:s.conf});
+    if(s.i+1>=qs.length){if(braf)cancelAnimationFrame(braf);braf=null;S.calcT=false;S.bRevealed=false;S.screen='baseCalc';}
+    else{s.i++;s.elapsed=0;s.t=0;s.pick=null;s.conf=null;bLast=performance.now();}
+  }
+  else if(a==='obDone'){S.screen='app';S.tab='today';S.drewTraj=false;}
+  else if(a==='redo'){S.screen='minutes';}
+  else if(a==='redoDiag'){S.screen='baseIntro';}
+  else if(a==='notifT'){S.notif[v]=!S.notif[v];}
+  else if(a==='gotoFam'){S.tab='people';S.sub.people='family';}
+  else if(a==='signout'){S.screen='welcome';}
+  else if(a==='delAcct'){if(el.dataset.arm){location.reload();return}el.dataset.arm='1';el.textContent='Tap again to erase everything';return;}
+  else if(a==='goto'){S.tab=v;}
+  else if(a==='gotoRetests'){S.tab='proof';S.sub.proof='retests';}
+  else if(a==='gotoTutor'){S.tab='people';S.sub.people='tutor';}
+  else if(a==='sub'){S.sub[el.dataset.k]=v;}
+  else if(a==='setMin'){S.sessionMin=+v;}
+  else if(a==='dismissReplan'){S.replanDismissed=true;}
+  else if(a==='moveTonight'){S.movedTonight=true;}
+  else if(a==='recapOpen'){S.recap={open:true,slide:0};}
+  else if(a==='recapNext'){if(S.recap.slide<2)S.recap.slide++;else S.recap.open=false;}
+  else if(a==='recapClose'){S.recap.open=false;}
+  else if(a==='shareRecap'){el.textContent='Saved (demo)';el.disabled=true;return;}
+  else if(a==='autopsy'){S.sess.autopsy=v;const L=S.sess.log[S.sess.log.length-1];if(L)L.why=v;}
+  else if(a==='start'){startSession();return;}
+  else if(a==='pick'){if(!S.sess.fb){S.sess.pick=+v;}}
+  else if(a==='conf'){S.sess.conf=v;}
+  else if(a==='submit'){
+    const s=S.sess,q=qs[s.i];
+    if(s.pick==null||!s.conf)return;
+    s.fb=true;
+    const right=s.pick===q.ans;
+    s.log.push({skill:q.skill,t:s.t,right,conf:s.conf});
+    if(right)s.banked+=S.sessionMin*0.19/qs.length;
+    if(!right&&s.t>q.bail)s.waste+=s.t-q.bail;
+    render(true);
+    if(right&&s.t<=q.target&&(s.conf==='sure'||s.conf==='think'))burst();
+    return;
+  }
+  else if(a==='skip'){
+    const s=S.sess,q=qs[s.i];
+    s.log.push({skill:q.skill,t:s.t,right:false,conf:'walked away'});
+    nextQ();return;
+  }
+  else if(a==='next'){nextQ();return;}
+  else if(a==='end'){S.sess.done=true;}
+  else if(a==='finish'){S.sess=null;if(raf)cancelAnimationFrame(raf);raf=null;S.tab='today';}
+  else if(a==='ask'){S.tab='people';S.sub.people='ask';S.attached=true;}
+  else if(a==='share'){S.share=!S.share;}
+  else if(a==='field'){S.sharedFields[v]=!S.sharedFields[v];}
+  else if(a==='send'){
+    const t=$('#draft').value.trim(); if(!t)return;
+    S.chat.push({w:'me',t}); S.chatDraft=''; S.attached=false; render(true);
+    setTimeout(()=>{S.chat.push({w:'t',t:'Got it. I’ll send back a worked example before Thursday. (Demo reply.)'});
+      if(S.screen==='app'&&S.tab==='people'&&S.sub.people==='ask')render(true);},900);
+    return;
+  }
+  else if(a==='noop'){el.textContent='Done (demo)';el.disabled=true;return;}
+  const fresh={goto:1,sub:1,nav:1,aboutNext:1,asStudent:1,baseSkip:1,bNext:1,obDone:1,redo:1,redoDiag:1,demoIn:1,authSso:1,signout:1,gotoFam:1,gotoRetests:1,gotoTutor:1};
+  render(!fresh[a]);
+});
+document.addEventListener('input',e=>{
+  const a=e.target.dataset.a;
+  if(a==='obMin'){S.minutes=+e.target.value;const el=$('#obmin');if(el)el.textContent=S.minutes;}
+  else if(a==='obGoal'){S.goal=+e.target.value;const el=$('#obgoal');if(el)el.textContent=S.goal;}
+  else if(a==='planMin'){
+    S.minutes=+e.target.value;
+    const f=forecastFor(S.minutes), v=verdict(f);
+    const need=[15,20,25,30,35,40,45,50,55,60].find(m=>forecastFor(m).hi>=S.goal);
+    $('#plo').textContent=f.lo; $('#phi').textContent=f.hi; $('#pmin').textContent=S.minutes+' min';
+    const vd=$('#pverd'); vd.textContent=v.t; vd.className='tag '+v.c;
+    const tr=$('#ptraj'); if(tr)tr.innerHTML=trajSVG(false);
+    $('#pneed').textContent=need?`At about ${need} minutes a day, the top of the cone reaches ${S.goal}.`:`Even at 60 minutes a day, ${S.goal} is out of range by ${S.testDate}. Consider May 2, or a goal of ${f.hi}.`;
+  }
+  else if(a==='f'){S.acct[e.target.dataset.k]=e.target.value;const b=$('#authBtn');if(b)b.disabled=!(S.acct.name.trim()&&S.acct.email.trim());}
+  else if(a==='prev'){S.acct.prevScore=+e.target.value;const p2=$('#prevv');if(p2)p2.textContent=S.acct.prevScore;}
+  else if(e.target.id==='draft'){S.chatDraft=e.target.value;}
+});
+document.addEventListener('change',e=>{
+  if(e.target.dataset.a==='speed'){if(S.screen==='base'&&S.base)S.base.speed=+e.target.value;else if(S.sess)S.sess.speed=+e.target.value;}
+});
+render();
+</script>
+</body></html>

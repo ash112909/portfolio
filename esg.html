@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keel, sustainability risk rebalancer prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F5F4; --card:#FFFFFF; --ink:#0E2A22; --mut:#5E716A; --line:#DDE4E0;
+  --green:#1E7A5A; --greenbg:#E3F1EA; --sell:#B4473C; --sellbg:#F8E7E4; --gold:#C9962B; --bar:#B9C7C0;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;background:var(--ink);color:#EAF2EE}
+.brand{font-family:Fraunces,Georgia,serif;font-size:22px;font-weight:700;letter-spacing:-.01em}
+.brand small{font-family:"IBM Plex Sans";font-size:12.5px;font-weight:400;color:#9DB5AB;margin-left:10px}
+.acct{text-align:right;font-size:12.5px;color:#9DB5AB}
+.acct b{display:block;color:#fff;font-size:17px}
+.app{display:grid;grid-template-columns:300px 1fr;gap:18px;padding:18px 24px;height:calc(100vh - 62px);min-height:640px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px}
+/* rules */
+.rules{padding:18px;overflow:auto}
+.rules h2{font-size:15px;margin:0 0 2px}
+.rules p.sub{margin:0 0 10px;color:var(--mut);font-size:12.5px}
+.rule{padding:9px 0;border-top:1px solid var(--line)}
+.rule label{display:flex;justify-content:space-between;font-weight:600;margin-bottom:6px}
+.rule label span{color:var(--green)}
+.rule small{display:block;color:var(--mut);font-size:12px;margin-top:4px}
+input[type=range]{width:100%;accent-color:var(--green)}
+.chk{display:flex;align-items:center;gap:8px;margin:6px 0;font-weight:500;cursor:pointer}
+.chk input{accent-color:var(--green);width:16px;height:16px}
+.go{width:100%;margin-top:10px;padding:12px;border:0;border-radius:10px;background:var(--green);color:#fff;font-weight:600;font-size:15px;cursor:pointer}
+.go:hover{filter:brightness(1.08)}
+.reset{width:100%;margin-top:8px;padding:9px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;color:var(--mut)}
+/* main */
+.main{display:flex;flex-direction:column;gap:14px;min-width:0;min-height:0}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.metric{padding:12px 14px}
+.metric .k{color:var(--mut);font-size:12px}
+.metric .v{font-size:22px;font-weight:600;margin-top:2px;display:flex;align-items:baseline;gap:8px}
+.metric .v em{font-style:normal;font-size:13px;font-weight:600}
+.up{color:var(--green)}.down{color:var(--sell)}.flat{color:var(--mut)}
+.status{padding:10px 14px;border-radius:10px;background:var(--greenbg);color:var(--ink);font-size:13.5px}
+.status.warn{background:#FBF1DC}
+.status.idle{background:#EEF1EF;color:var(--mut)}
+.work{flex:1;display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;gap:4px;padding:10px 12px 0;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:8px 12px 10px;cursor:pointer;color:var(--mut);font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+.tabs .count{background:var(--line);border-radius:10px;padding:1px 7px;font-size:11.5px;margin-left:4px}
+.scroll{flex:1;overflow:auto}
+table{width:100%;border-collapse:collapse}
+th{position:sticky;top:0;background:#fff;text-align:left;font-size:12px;color:var(--mut);font-weight:500;padding:9px 12px;border-bottom:1px solid var(--line)}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right}
+.co b{display:block;font-weight:600}
+.co span{color:var(--mut);font-size:12px}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:6px;margin-left:6px;background:var(--sellbg);color:var(--sell)}
+.score{display:inline-block;min-width:34px;text-align:center;padding:2px 6px;border-radius:6px;font-weight:600;font-size:12.5px}
+.s-hi{background:var(--greenbg);color:var(--green)}.s-mid{background:#F4EEDD;color:#8A6A1F}.s-lo{background:var(--sellbg);color:var(--sell)}
+.wbars{width:200px}
+.wb{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);height:14px}
+.wb i{display:block;height:7px;border-radius:4px;background:var(--bar);transition:width .45s ease}
+.wb.after i{background:var(--green)}
+.wb.after.zero i{background:var(--sell);width:3px!important}
+tr.out td{color:#9AA8A2}
+tr.out .co b{text-decoration:line-through}
+.trade td{font-size:13.5px}
+.side{font-weight:700;font-size:12px;padding:2px 8px;border-radius:6px}
+.side.sell{background:var(--sellbg);color:var(--sell)}.side.buy{background:var(--greenbg);color:var(--green)}
+.why{color:var(--mut);font-size:12.5px}
+.empty{padding:40px;text-align:center;color:var(--mut)}
+.foot{color:var(--mut);font-size:11.5px;text-align:right}
+@media(max-width:860px){.app{grid-template-columns:1fr;height:auto}.metrics{grid-template-columns:1fr 1fr}.wbars{width:120px}.work{min-height:480px}}
+@media(prefers-reduced-motion:reduce){.wb i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Keel<small>Rebalance around financially material sustainability risk</small></div>
+  <div class="acct">Sample portfolio, illustrative data<b id="aum">$250,000</b></div>
+</header>
+
+<div class="app">
+  <aside class="panel rules" aria-label="Your rebalancing rules">
+    <h2>Your rules</h2>
+    <p class="sub">Set your client's restrictions and risk limits. Keel finds the smallest set of trades that meets them.</p>
+
+    <div class="rule">
+      <label>Client restrictions</label>
+      <label class="chk"><input type="checkbox" id="x-coal" checked> Thermal coal</label>
+      <label class="chk"><input type="checkbox" id="x-weapons" checked> Controversial weapons</label>
+      <label class="chk"><input type="checkbox" id="x-tobacco"> Tobacco</label>
+    </div>
+    <div class="rule">
+      <label for="floor">Minimum materiality score <span id="floorV">40</span></label>
+      <input type="range" id="floor" min="0" max="70" step="5" value="40">
+      <small>How well a company manages the sustainability risks that SASB standards flag as financially material for its industry. Companies below this score are sold.</small>
+    </div>
+    <div class="rule">
+      <label for="carbon">Cut carbon intensity by <span id="carbonV">30%</span></label>
+      <input type="range" id="carbon" min="0" max="80" step="5" value="30">
+      <small>Measured in tonnes of CO₂ per $1M of company revenue, weighted across the portfolio.</small>
+    </div>
+    <div class="rule">
+      <label for="drift">Let sectors drift up to <span id="driftV">2 pts</span></label>
+      <input type="range" id="drift" min="0" max="10" step="1" value="2">
+      <small>Keeps the portfolio's sector mix close to the original, so values don't quietly change your risk.</small>
+    </div>
+    <div class="rule">
+      <label for="cap">Largest single holding <span id="capV">15%</span></label>
+      <input type="range" id="cap" min="8" max="25" step="1" value="15">
+    </div>
+    <button class="go" id="go">Rebalance</button>
+    <button class="reset" id="reset">Back to the original portfolio</button>
+  </aside>
+
+  <main class="main">
+    <div class="metrics">
+      <div class="panel metric"><div class="k">Materiality score</div><div class="v" id="m-esg"></div></div>
+      <div class="panel metric"><div class="k">Carbon intensity</div><div class="v" id="m-co2"></div></div>
+      <div class="panel metric"><div class="k">Holdings</div><div class="v" id="m-n"></div></div>
+      <div class="panel metric"><div class="k">Money moved</div><div class="v" id="m-turn"></div></div>
+    </div>
+    <div class="status idle" id="status" role="status">This is the original portfolio. Adjust your rules on the left, then rebalance.</div>
+    <section class="panel work">
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" id="tb-h">Holdings</button>
+        <button role="tab" aria-selected="false" id="tb-t">Trades<span class="count" id="tcount">0</span></button>
+        <button role="tab" aria-selected="false" id="tb-s">Sectors</button>
+      </div>
+      <div class="scroll" id="view"></div>
+    </section>
+    <div class="foot">Prototype with fictional companies. Scores are illustrative and not drawn from actual SASB disclosures. Not investment advice.</div>
+  </main>
+</div>
+
+<script>
+const AUM=250000;
+const H=[
+ ['Northline Software','Technology',14,78,8,null],
+ ['Halcyon Semiconductors','Technology',10,62,45,null],
+ ['Ridgeway Oil & Gas','Energy',8,34,520,null],
+ ['Sunfield Renewables','Energy',4,81,30,null],
+ ['Carver Power & Coal','Energy',3,22,1450,'coal'],
+ ['Granite Bank','Financials',9,58,12,null],
+ ['Meridian Insurance','Financials',6,71,10,null],
+ ['Alder Health','Health care',9,74,25,null],
+ ['Bellmont Pharma','Health care',6,66,30,null],
+ ['Cask & Leaf','Consumer',4,40,60,'tobacco'],
+ ['Harbor Foods','Consumer',7,60,140,null],
+ ['Lumen Retail','Consumer',6,69,35,null],
+ ['Ironclad Systems','Industrials',5,45,90,'weapons'],
+ ['Tidewater Logistics','Industrials',5,55,310,null],
+ ['Verdant Materials','Industrials',4,63,280,null]
+].map(([name,sector,w,esg,co2,flag])=>({name,sector,w:w/100,esg,co2,flag}));
+const FLAG={coal:'Thermal coal',weapons:'Controversial weapons',tobacco:'Tobacco'};
+const sectors=[...new Set(H.map(h=>h.sector))];
+let after=null, reasons={}, tab='h', result=null;
+
+const $=id=>document.getElementById(id);
+const wsum=(ws,f)=>H.reduce((a,h,i)=>a+ws[i]*f(h),0);
+const esgOf=ws=>wsum(ws,h=>h.esg);
+const co2Of=ws=>wsum(ws,h=>h.co2);
+const secW=(ws,s)=>H.reduce((a,h,i)=>a+(h.sector===s?ws[i]:0),0);
+const pct=x=>(x*100).toFixed(1)+'%';
+const money=x=>'$'+Math.round(x).toLocaleString();
+
+function rules(){return{coal:$('x-coal').checked,weapons:$('x-weapons').checked,tobacco:$('x-tobacco').checked,
+  floor:+$('floor').value,cut:+$('carbon').value/100,drift:+$('drift').value/100,cap:+$('cap').value/100};}
+
+function rebalance(r){
+  const w=H.map(h=>h.w); reasons={};
+  const ok=H.map((h,i)=>{
+    if(h.flag&&r[h.flag]){reasons[i]=FLAG[h.flag];return false;}
+    if(h.esg<r.floor){reasons[i]=`Materiality score ${h.esg}, under your floor of ${r.floor}`;return false;}
+    return true;});
+  // 1. move excluded weight to eligible names in the same sector, tilted toward higher ESG
+  sectors.forEach(s=>{
+    const out=H.reduce((a,h,i)=>a+(h.sector===s&&!ok[i]?w[i]:0),0); if(!out)return;
+    let tgt=H.map((h,i)=>h.sector===s&&ok[i]?i:-1).filter(i=>i>=0);
+    if(!tgt.length)tgt=H.map((h,i)=>ok[i]?i:-1).filter(i=>i>=0);
+    const base=tgt.reduce((a,i)=>a+w[i]*H[i].esg,0);
+    tgt.forEach(i=>{const add=out*(w[i]*H[i].esg)/base;w[i]+=add;reasons[i]=reasons[i]||`Takes weight from names sold in ${s}`;});
+    H.forEach((h,i)=>{if(h.sector===s&&!ok[i])w[i]=0;});
+  });
+  // 2. cap single positions
+  for(let k=0;k<20;k++){
+    let extra=0;w.forEach((x,i)=>{if(x>r.cap){extra+=x-r.cap;w[i]=r.cap;reasons[i]=reasons[i]&&reasons[i].startsWith('Takes')?`${reasons[i]}, up to your ${Math.round(r.cap*100)}% limit`:`Trimmed to your ${Math.round(r.cap*100)}% limit`;}});
+    if(extra<1e-9)break;
+    const room=w.map((x,i)=>ok[i]&&x<r.cap?x:0),tot=room.reduce((a,b)=>a+b,0);
+    w.forEach((x,i)=>{if(room[i])w[i]+=extra*room[i]/tot;});
+  }
+  // 3. carbon tilt: shift weight from dirtier to cleaner names, inside sector first, then across within drift
+  const start=co2Of(H.map(h=>h.w)), goal=start*(1-r.cut), orig=sectors.map(s=>secW(H.map(h=>h.w),s));
+  const step=0.0025; let guard=0;
+  const drifts=()=>sectors.map((s,j)=>secW(w,s)-orig[j]);
+  while(co2Of(w)>goal&&guard++<2000){
+    let best=null;
+    H.forEach((a,i)=>{if(!ok[i]||w[i]<step)return;
+      H.forEach((b,j)=>{if(!ok[j]||i===j||b.co2>=a.co2||w[j]+step>r.cap)return;
+        if(a.sector!==b.sector){
+          const d=drifts(),si=sectors.indexOf(a.sector),sj=sectors.indexOf(b.sector);
+          if(d[si]-step<-r.drift-1e-9||d[sj]+step>r.drift+1e-9)return;}
+        const gain=(a.co2-b.co2)-(a.esg>b.esg?2*(a.esg-b.esg):0);
+        if(!best||gain>best.gain)best={i,j,gain};});});
+    if(!best)break;
+    w[best.i]-=step;w[best.j]+=step;
+    reasons[best.i]=reasons[best.i]&&!reasons[best.i].startsWith('Takes')&&!reasons[best.i].startsWith('Trimmed')?reasons[best.i]:`Higher carbon (${H[best.i].co2} t), weight shifted to cleaner names`;
+    if(!reasons[best.j]||reasons[best.j].startsWith('Higher'))reasons[best.j]=`Lower carbon (${H[best.j].co2} t), receives weight`;
+  }
+  return {w,ok,goal,start,reached:co2Of(w)<=goal+0.01};
+}
+
+function fmtDelta(a,b,dec,unit,goodUp){
+  const d=b-a; if(Math.abs(d)<(dec?0.05:0.5))return `<em class="flat">no change</em>`;
+  const good=goodUp?d>0:d<0;return `<em class="${good?'up':'down'}">${d>0?'+':''}${d.toFixed(dec)}${unit}</em>`;}
+
+function render(){
+  const w0=H.map(h=>h.w), w1=after||w0;
+  const e0=esgOf(w0),e1=esgOf(w1),c0=co2Of(w0),c1=co2Of(w1);
+  const n0=H.length,n1=w1.filter(x=>x>1e-6).length;
+  const turn=after?w0.reduce((a,x,i)=>a+Math.abs(w1[i]-x),0)/2:0;
+  $('m-esg').innerHTML=`${e1.toFixed(1)}${after?fmtDelta(e0,e1,1,'',true):''}`;
+  $('m-co2').innerHTML=`${Math.round(c1)} t${after?`<em class="${c1<c0?'up':'flat'}">${c1<c0?'−':''}${Math.round((1-c1/c0)*100)}%</em>`:''}`;
+  $('m-n').innerHTML=`${n1}${after&&n1!==n0?`<em class="flat">${n1-n0}</em>`:''}`;
+  $('m-turn').innerHTML=after?`${money(turn*AUM)}<em class="flat">${pct(turn)}</em>`:'$0';
+
+  const trades=after?H.map((h,i)=>({i,d:w1[i]-h.w})).filter(t=>Math.abs(t.d)>0.0004).sort((a,b)=>a.d-b.d):[];
+  $('tcount').textContent=trades.length;
+
+  const st=$('status');
+  if(!after){st.className='status idle';st.textContent='This is the original portfolio. Adjust your rules on the left, then rebalance.';}
+  else if(result.reached){st.className='status';st.textContent=`Done. ${trades.filter(t=>t.d<0).length} sells and ${trades.filter(t=>t.d>0).length} buys meet every rule, moving ${pct(turn)} of the portfolio.`;}
+  else{const got=Math.round((1-c1/c0)*100);st.className='status warn';
+    st.textContent=`Carbon is down ${got}%, short of your ${$('carbon').value}% goal. That's as far as it can go without moving sectors more than ${$('drift').value} pts. Loosen sector drift to go further.`;}
+
+  const v=$('view');
+  if(tab==='h'){
+    const max=Math.max(...H.map(h=>h.w),...w1);
+    v.innerHTML=`<table><thead><tr><th>Company</th><th class="n">Materiality</th><th class="n">Carbon (t)</th><th>Weight ${after?'before / after':''}</th></tr></thead><tbody>${
+      H.map((h,i)=>{const sc=h.esg>=65?'s-hi':h.esg>=45?'s-mid':'s-lo';const gone=after&&w1[i]<1e-6;
+        return `<tr class="${gone?'out':''}"><td class="co"><b>${h.name}${h.flag?`<span class="tag">${FLAG[h.flag]}</span>`:''}</b><span>${h.sector}</span></td>
+        <td class="n"><span class="score ${sc}">${h.esg}</span></td><td class="n">${h.co2.toLocaleString()}</td>
+        <td class="wbars"><div class="wb"><i style="width:${h.w/max*150}px"></i>${pct(h.w)}</div>${after?`<div class="wb after ${gone?'zero':''}"><i style="width:${w1[i]/max*150}px"></i>${gone?'sold':pct(w1[i])}</div>`:''}</td></tr>`;}).join('')}</tbody></table>`;
+  } else if(tab==='t'){
+    v.innerHTML=!trades.length?`<div class="empty">No trades yet. Rebalance to see what Keel would buy and sell, and why.</div>`:
+    `<table><thead><tr><th>Trade</th><th>Company</th><th class="n">Amount</th><th>Why</th></tr></thead><tbody>${
+      trades.map(t=>`<tr class="trade"><td><span class="side ${t.d<0?'sell':'buy'}">${t.d<0?(w1[t.i]<1e-6?'Sell all':'Sell'):'Buy'}</span></td>
+      <td class="co"><b>${H[t.i].name}</b><span>${H[t.i].sector}</span></td><td class="n">${money(Math.abs(t.d)*AUM)}</td><td class="why">${reasons[t.i]||'Rebalanced'}</td></tr>`).join('')}</tbody></table>`;
+  } else {
+    v.innerHTML=`<table><thead><tr><th>Sector</th><th class="n">Before</th><th class="n">After</th><th class="n">Drift</th></tr></thead><tbody>${
+      sectors.map(s=>{const a=secW(w0,s),b=secW(w1,s),d=(b-a)*100;
+        return `<tr><td class="co"><b>${s}</b></td><td class="n">${pct(a)}</td><td class="n">${pct(b)}</td><td class="n ${Math.abs(d)<0.05?'flat':d>0?'up':'down'}">${Math.abs(d)<0.05?'0.0':(d>0?'+':'')+d.toFixed(1)} pts</td></tr>`;}).join('')}</tbody></table>`;
+  }
+}
+
+function setTab(t){tab=t;['h','t','s'].forEach(k=>$('tb-'+k).setAttribute('aria-selected',k===t));render();}
+['h','t','s'].forEach(k=>$('tb-'+k).onclick=()=>setTab(k));
+const lbl=()=>{$('floorV').textContent=$('floor').value;$('carbonV').textContent=$('carbon').value+'%';$('driftV').textContent=$('drift').value+' pts';$('capV').textContent=$('cap').value+'%';};
+['floor','carbon','drift','cap'].forEach(id=>$(id).addEventListener('input',()=>{lbl();if(after)run();}));
+['x-coal','x-weapons','x-tobacco'].forEach(id=>$(id).addEventListener('change',()=>{if(after)run();}));
+function run(){result=rebalance(rules());after=result.w;render();}
+$('go').onclick=()=>{run();setTab('t');};
+$('reset').onclick=()=>{after=null;result=null;setTab('h');};
+lbl();render();
+</script>
+</body>
+</html>
